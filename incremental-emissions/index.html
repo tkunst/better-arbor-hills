@@ -321,7 +321,7 @@ h3 { margin: 0 0 .35rem; }
     </div>
     <div class="ctl ui">
       <div class="lab">Planning horizon</div>
-      <div class="presets" id="hz-presets"><button type="button" data-v="2039" class="on">Through FY2039 (the committee's)</button><button type="button" data-v="2050">Through FY2050</button><button type="button" data-v="life">Lifetime of the waste</button></div>
+      <div class="presets" id="hz-presets"><button type="button" data-v="2041" class="on">FY2027 to FY2041 (the 15-year agreement term)</button><button type="button" data-v="2039">Through FY2039 (the committee's)</button><button type="button" data-v="2050">Through FY2050</button><button type="button" data-v="life">Lifetime of the waste</button></div>
       <label class="check" style="margin-top:.6rem"><input type="checkbox" id="carry"> After FY2039, repeat the FY2039 trucking each year (the routing results end at FY2039)</label>
       <p class="hint" id="hz-hint"></p>
     </div>
@@ -628,7 +628,7 @@ var M = (function () {
 
   var PAGE_VERSION = 'December 2, 2026';
   var DEFAULT = {size: 'gfl_filed', open: 2030, waste: 'ah', growth: 0, tcy: '1.31', basis: 'egle', capture: 0.75, ox: 0.10, gccs: 'never', gwp: 28, nmoc: 403,
-    scen: 'S1', variant: 'q1add', payload: 21.5, mpg: 5.5, hz: '2039', carry: false, yr: null};
+    scen: 'S1', variant: 'q1add', payload: 21.5, mpg: 5.5, hz: '2041', carry: true, yr: null};
   var state = JSON.parse(JSON.stringify(DEFAULT));
 
   var SCEN = {
@@ -637,7 +637,7 @@ var M = (function () {
     S3: {name: 'S3 Own rate, no cascade', one: 'Each landfill fills at its full FY2026 intake and nothing moves in; the latest possible dates. Arbor Hills closes FY2031 (open 14% of that year); Woodland Meadows stays open past FY2039.'}
   };
   var VARIANT = {q1add: 'nearest open landfill, added hauls only', q1prop: 'capacity-proportional (upper bound)', q1net: 'nearest open landfill, net'};
-  var HZ = {'2039': 'through FY2039', '2050': 'through FY2050', life: 'over the lifetime of the waste'};
+  var HZ = {'2041': 'through FY2041 (the 15-year term from 2027)', '2039': 'through FY2039', '2050': 'through FY2050', life: 'over the lifetime of the waste'};
 
   // ---------------- compute everything for the current state
   function compute(st) {
@@ -680,6 +680,7 @@ var M = (function () {
   }
   function hzText(st, a) {
     if (st.hz === '2039') return 'The routing results and the landfill column both run through FY2039.';
+    if (st.hz === '2041') return 'The proposed host agreement would run 15 years from 2027, FY2027 to FY2041. The landfill column runs through FY2041. The routing results end at FY2039; ' + (st.carry ? 'FY2039 trucking is repeated for FY2040 and FY2041.' : 'the trucking column stops at FY2039 unless the box is checked.');
     var s = 'The landfill column runs ' + HZ[st.hz] + (st.hz === 'life' ? ' (gas is tracked until generation falls below 1% of its peak, ' + a.lf.cut + ' or later)' : '') + '. ';
     s += st.carry ? 'The trucking column repeats FY2039 each year through ' + (st.hz === 'life' ? 'FY' + a.lf.close + ', the proposed landfill\'s last filling year' : 'FY' + st.hz) + '.' : 'The trucking column stops at FY2039, where the routing results end; check the box to carry it forward.';
     return s;
@@ -912,7 +913,7 @@ var M = (function () {
       ['How much gas will be captured?', "Default 75%; plausible 70% to 85%; 95% is a best case. Should the committee use GFL's own filed figures (69.84% under HH-3 in 2025; 80.87% in its 2023 federal report)?", cap],
       ['How much methane does the cover oxidize?', "Default 10% (EPA default). 25% is what GFL uses in its federal reporting for Arbor Hills, and it requires cover conditions a new cell may not meet.", Math.round(st.ox * 100) + '%'],
       ['Which warming horizon?', 'Default GWP 28 (100-year, EPA reporting). GWP 84 (20-year) roughly triples every methane figure. Methane\'s warming is front-loaded, so a 2030s to 2040s climate-target lens points to the 20-year figure.', st.gwp === 28 ? '100-year, 28' : '20-year, 84'],
-      ['Which planning horizon?', '2030 to 2039 (the committee\'s) captures about 11% of the lifetime emissions at the default; 2030 to 2050 about 41%. Does the committee count the gas this landfill will make after 2039?', HZ[st.hz]],
+      ['Which planning horizon?', 'The 15-year agreement term (2027 to 2041) captures about 16% of the lifetime emissions at the default; 2030 to 2039 (the committee\'s) about 11%; 2030 to 2050 about 41%. Does the committee count the gas this landfill will make after 2039?', HZ[st.hz]],
       ['How long will gas be collected?', 'Default: as long as gas is made. The federal removal test (about 2072 for the filed design) or 30 years after closure each raise lifetime emissions about 70%. Should a long-term collection commitment be a condition?', M.GCCS[st.gccs] + (a.lf.shut ? ' (stops ' + a.lf.shut + ')' : '')],
       ['Which NMOC concentration?', "Default: GFL's 403 ppmv. AP-42 gives 550 to 2,400 ppmv. Affects only the toxics proxy and the removal-test year, not CO2e.", fmt(st.nmoc) + ' ppmv']
     ];

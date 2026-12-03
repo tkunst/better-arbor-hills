@@ -117,10 +117,11 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
     <div>
       <p class="lab2">Count pollution through</p>
       <div class="seg" role="group" aria-label="Horizon" id="winSeg">
-        <button type="button" data-win="2039" aria-pressed="true">2039</button>
+        <button type="button" data-win="2041" aria-pressed="true">2041, the 15-year agreement term</button>
+        <button type="button" data-win="2039" aria-pressed="false">2039</button>
         <button type="button" data-win="2050" aria-pressed="false">2050</button>
       </div>
-      <p class="hint">2039 is the committee's planning horizon.</p>
+      <p class="hint">The proposed host agreement would run 15 years from 2027. Arbor Hills itself stays open until about 2030, so the picture changes from 2030 on. 2039 is the committee's planning horizon.</p>
     </div>
   </div>
 </div>
@@ -162,7 +163,7 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
 
 <div class="big">
   <div class="n" id="bigN">0</div>
-  <div class="u" id="bigU">tonnes of CO2-equivalent, 2030 through 2039</div>
+  <div class="u" id="bigU">tonnes of CO2-equivalent, 2027 through 2041</div>
 </div>
 <div class="split">
   <div><div class="k">Methane from the trash, wherever it is buried</div><div class="v" id="gasV">0</div><div class="pct" id="gasP"></div></div>
@@ -176,7 +177,7 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
 <p>So the climate question for the committee is not how far the trucks drive. It is how well whichever landfill takes the trash captures its gas, and for how long it keeps collecting it. This picture does not judge one landfill's capture against another's; that is a separate question with separate records.</p>
 
 <h2>How the picture is drawn</h2>
-<p class="small">The mountain's volume follows the slider (its height grows as the cube root of the airspace). It fills at Arbor Hills' FY2026 intake of 1,938,469 tons a year at 1.31 tons per cubic yard, opening in 2030, so a 20.6 million cubic yard landfill fills in about 14 years. While it is open, the trucks that use Arbor Hills today keep their routes. Once it is full, or if it is never built, the chosen set of trucks drives to the next-nearest open landfill. Each bouncing truck is one extra re-routed truckload a day (21.5 tons). The gas is the EGLE LandGEM model for Arbor Hills (k 0.04, Lo 100, MSW only at 46.3 percent of tons) with 75 percent capture, 10 percent cover oxidation and a 100-year GWP of 28, summed over the years shown for every ton buried in those years, here or elsewhere. Truck exhaust is 10.21 kilograms of CO2 per gallon of diesel at 5.5 miles per gallon with the empty return trip counted. The three truck sets come from the project's routing analysis: Washtenaw's own 141,994 tons that go to Arbor Hills today (3.8 extra miles each); the 524,542 tons from the two origins whose nearest open landfill is farther than Arbor Hills (Oakland and Livingston, 4.6 miles on average); and, as a high end, all 1,938,469 tons spread across the region's remaining airspace (31 extra miles). The full tool with every assumption adjustable is <a href="index.html">here</a>.</p>
+<p class="small">The mountain's volume follows the slider (its height grows as the cube root of the airspace). It fills at Arbor Hills' FY2026 intake of 1,938,469 tons a year at 1.31 tons per cubic yard, opening in 2030, so a 20.6 million cubic yard landfill fills in about 14 years. While it is open, the trucks that use Arbor Hills today keep their routes. Once it is full, or if it is never built, the chosen set of trucks drives to the next-nearest open landfill. Each bouncing truck is one extra re-routed truckload a day (21.5 tons). The gas is the EGLE LandGEM model for Arbor Hills (k 0.04, Lo 100, MSW only at 46.3 percent of tons) with 75 percent capture, 10 percent cover oxidation and a 100-year GWP of 28, summed over the years shown for every ton buried from 2030 on, here or elsewhere (2027 to 2029 are before the new landfill could open, so nothing in the picture changes in those years). Truck exhaust is 10.21 kilograms of CO2 per gallon of diesel at 5.5 miles per gallon with the empty return trip counted. The three truck sets come from the project's routing analysis: Washtenaw's own 141,994 tons that go to Arbor Hills today (3.8 extra miles each); the 524,542 tons from the two origins whose nearest open landfill is farther than Arbor Hills (Oakland and Livingston, 4.6 miles on average); and, as a high end, all 1,938,469 tons spread across the region's remaining airspace (31 extra miles). The full tool with every assumption adjustable is <a href="index.html">here</a>.</p>
 <p class="small">Sources: EGLE Waste Data System FY2026 annual reports; GFL Joint Permit Application HQA-WX1H-7R9J4, Additional Information, August 3, 2026; Washtenaw County MMPC November 17, 2026 footprint handout; EGLE AQD LandGEM workbook for Arbor Hills; 40 CFR 98 Subpart HH tables; EPA AP-42 Section 2.4; EPA Emission Factors Hub 2025; IPCC AR5; OSRM road routing from 2020 Census population centers.</p>
 
 <footer>Created by Arbor Hills Monitor. <a href="../materials.html">Policy materials</a>.</footer>
@@ -207,12 +208,12 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
     { v: 47.2, t: "Six Mile stays, biggest possible" },
     { v: 79.3, t: "Six Mile closed, biggest possible", end: true }
   ];
-  var state = { cy: 20.6, who: 'added', win: 2039 };
+  var state = { cy: 20.6, who: 'added', win: 2041 };
   (function () {   // optional #cy=0&who=wash&win=2050 in the URL, so a view can be linked
     var h = location.hash.replace(/^#/, '');
     h.split('&').forEach(function (kv) { var p = kv.split('='); if (p[0] === 'cy' && isFinite(parseFloat(p[1]))) state.cy = Math.min(80, Math.max(0, parseFloat(p[1])));
       if (p[0] === 'who' && (p[1] === 'wash' || p[1] === 'added' || p[1] === 'all')) state.who = p[1];
-      if (p[0] === 'win' && (p[1] === '2039' || p[1] === '2050')) state.win = parseInt(p[1], 10); });
+      if (p[0] === 'win' && (p[1] === '2041' || p[1] === '2039' || p[1] === '2050')) state.win = parseInt(p[1], 10); });
   })();
 
   // LandGEM, EGLE workbook convention (0.0 to 0.9 slices), tons placed every year at INTAKE from OPEN, wherever buried
@@ -229,7 +230,7 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
     }
     return total;
   }
-  var GAS = { 2039: methaneCO2e(2039), 2050: methaneCO2e(2050) };
+  var GAS = { 2041: methaneCO2e(2041), 2039: methaneCO2e(2039), 2050: methaneCO2e(2050) };
 
   function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
   function fillYears(cy) { return cy * 1e6 * TPCY / INTAKE; }
@@ -307,7 +308,7 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
     var tr = r.truckYears > 0 ? drawTrucks(r.trucksPerDay) : drawTrucks(0);
     $('truckLabel').textContent = r.truckYears > 0 ? (fmt(tr.n) + ' extra re-routed truckloads a day') : 'no extra truck trips';
     $('truckLabel2').textContent = r.truckYears > 0
-      ? (tr.shown < tr.n ? ('showing 60 of ' + fmt(tr.n) + '; ') : '') + 'for ' + (Math.round(r.truckYears * 10) / 10) + ' of the ' + r.W + ' years'
+      ? (tr.shown < tr.n ? ('showing 60 of ' + fmt(tr.n) + '; ') : '') + 'for ' + (Math.round(r.truckYears * 10) / 10) + ' of the ' + r.W + ' years from 2030'
       : ('the new landfill holds everything through ' + state.win);
     // clouds: same total, split by where the trash is buried
     cloud($('cloudHere'), 230, 52, r.shareHere);
@@ -320,7 +321,7 @@ footer { font-family: var(--sans); font-size: .85rem; color: var(--muted); margi
     $('capR').innerHTML = 'Trucks: <b>' + fmt(r.who.tons) + ' tons a year</b> re-routed' + (r.truckYears > 0 ? '' : ' (not until after ' + state.win + ')');
     // the number
     $('bigN').textContent = fmt(r.total);
-    $('bigU').textContent = 'tonnes of CO2-equivalent, 2030 through ' + state.win;
+    $('bigU').textContent = 'tonnes of CO2-equivalent, 2027 through ' + state.win + (state.win === 2041 ? ', the 15-year agreement term' : '');
     $('gasV').textContent = fmt(r.gasT);
     $('gasP').textContent = (r.gasT / r.total * 100).toFixed(1) + '% of the total; the same at every slider position';
     $('truckV').textContent = fmt(r.truckT);
