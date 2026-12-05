@@ -121,8 +121,6 @@
 
   <div class="disclosure">Data visualizations and regulatory records are maintained separately at <a href="https://arborhillsmonitor.org/">Arbor Hills Monitor</a>. The Monitor's datasets and code are reproducible; the analysis and policy requests on this site are advocacy prepared by a resident.</div>
 
-  <p id="counter" hidden style="font-weight:600;color:#1d6f42;margin:0 0 1.25rem"></p>
-
   <div class="thanks" id="thankyou">
     <strong>Thank you for writing the board.</strong>
     <p style="margin:.4rem 0 0">Your letter is on its way from your own email. Every letter helps get these protections written into the minimum criteria while there is still time.</p>
@@ -272,32 +270,24 @@
   // "Get updates" control hidden; this live URL shows it in the thank-you panel after a send.
   var SIGNUP_FORM_URL = "https://forms.gle/rqtwv47eifd2xLZr9";
 
-  // ---- Optional PII-free counter -------------------------------------------
-  // Leave COUNTER_URL = "" to keep the counter OFF (tool works normally, shows nothing).
-  // To turn it on: deploy counter-worker.js to Cloudflare and paste its URL here.
-  // The endpoint stores ONLY a single integer -- no email, name, or IP is kept.
-  // The number reflects letters STARTED (send clicks), de-duped per browser, not confirmed deliveries.
-  var COUNTER_URL = "";
+  // ---- PII-free counter (INTERNAL ONLY: the count is never shown on the page) ----
+  // Endpoint: a Cloudflare Worker (repo letter-counter-worker) that stores ONLY integers:
+  // a running total plus per-day totals. No email, name, IP, or cookie is kept, and it accepts
+  // POSTs only from this site's origin. The number reflects letters STARTED (send/copy clicks),
+  // de-duped per browser, not confirmed deliveries. Trisha reads it from the Reach dashboard.
+  // Set COUNTER_URL = "" to turn counting off; the tool works the same either way.
+  var COUNTER_URL = "https://letter-counter.tkunst.workers.dev/";
 
-  function loadCount(){
-    if (!COUNTER_URL) return;
-    fetch(COUNTER_URL).then(function(r){ return r.json(); }).then(function(d){
-      showCount(d.count);
-    }).catch(function(){ /* endpoint down: stay hidden, tool still works */ });
-  }
-  function showCount(n){
-    if (typeof n !== "number") return;
-    var el = document.getElementById("counter");
-    el.textContent = "So far, " + n.toLocaleString() + (n === 1 ? " resident has" : " residents have") + " started a letter to the commissioners.";
-    el.hidden = false;
-  }
+  var counted = false; // in-memory backstop when localStorage is blocked
   function recordSend(){
     showThanks();
-    if (!COUNTER_URL) return;
-    if (localStorage.getItem("ah_letter_counted")) return; // one count per browser
-    localStorage.setItem("ah_letter_counted", "1");
-    fetch(COUNTER_URL, { method: "POST" }).then(function(r){ return r.json(); })
-      .then(function(d){ showCount(d.count); }).catch(function(){});
+    if (!COUNTER_URL || counted) return;
+    counted = true;
+    try {
+      if (localStorage.getItem("ah_letter_counted")) return; // one count per browser
+      localStorage.setItem("ah_letter_counted", "1");
+    } catch (e) { /* storage blocked: still count once for this page view */ }
+    fetch(COUNTER_URL, { method: "POST" }).catch(function(){ /* endpoint down: tool still works */ });
   }
   // --------------------------------------------------------------------------
 
@@ -381,7 +371,6 @@
   document.getElementById("btn-copyaddr").addEventListener("click", function(){ copy(ALL.join(", "), "Copied all the addresses."); recordSend(); });
 
   loadLetter(); // load the (single, fixed) letter into subject + text
-  loadCount();                      // show the running count if a counter endpoint is configured
 </script>
 </body>
 </html>
