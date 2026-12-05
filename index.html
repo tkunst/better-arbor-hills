@@ -9,16 +9,13 @@
   rotation designs lives in git, not in this file.
   Publishing is Trisha's call.
 
-  THE LETTER (body replaced 2026-09-08, Trisha-directed, verbatim text supplied): a single
-  fixed letter asking the County to write the detection-and-response protections into the
-  MMP *minimum* siting criteria now, while they are being written, because a host-community
-  agreement can waive the supplemental conditions but not the minimums. Anchored on the
-  March 14, 2025 AHW272R4 reading (177 F, one of the highest in the 2021-2026 dataset, and within
-  AHW272R4's EGLE-approved 180 F HOV, the only current 180 F HOV at the site, so it triggered no exceedance
-  or enhanced monitoring; the dataset's record high is 182.5 F at a different well, AHWW16R6, 7/20/2022)
-  and a Part 115 statutory-construction argument. Links out to
-  policy.arborhillsmonitor.org/proposed-protections/ and mmp-minimum-criteria-brief.html.
-  History of the earlier Bloomberg-anchored letter lives in git.
+  THE LETTER (rewritten 2026-12-05, Trisha-directed): leads with "a count of violation
+  notices does not measure compliance" (AG office letter, Nov 6, 2026), then the three
+  messages that recur most in the Nov 5 - Dec 5 public comments: the untreated passive vents,
+  public monitoring data within days, and the 852 children at two elementary schools. Asks:
+  judge by monitoring results; vent testing; public-data minimum criterion. Links the Nov 18
+  fact check, proposed-protections/ and mmp-minimum-criteria-brief.html. Earlier versions
+  (heat/AHW272R4 letter, Bloomberg letter) live in git.
 
   RELIABILITY DESIGN (why this never "does nothing"):
     - mailto: works only if the device has a registered mail handler (fails for webmail-only desktop users).
@@ -120,13 +117,13 @@
 <p style="font-size:.9rem;margin:0 0 1.2rem;"><a href="materials.html">&larr; Policy Materials</a></p>
 
   <h1>Write the Washtenaw County Commissioners</h1>
-  <p class="lede">The nine County Commissioners help decide the Arbor Hills Landfill plan. A short letter from a constituent carries real weight. This letter points to a March 2025 Arbor Hills well reading of 177&deg;F that was not classified as a temperature exceedance, notes that the Michigan Attorney General's office says Arbor Hills is still out of compliance with its consent judgment, and asks the county to write protections for detecting and responding to subsurface heat into its minimum siting criteria, including timely public access to the monitoring data. Add a line in your own words, then send it to the county commissioners and state legislators at once, from your own email.</p>
+  <p class="lede">The nine County Commissioners help decide the Arbor Hills Landfill plan. A short letter from a constituent carries real weight. This letter makes one point first: a count of violation notices does not measure compliance. The Michigan Attorney General&rsquo;s office says Arbor Hills is still out of compliance with its consent judgment on methane in the soil across Napier Road, and that EGLE tracks it through monitoring results, not violation notices. The letter asks the County to judge Arbor Hills by those results, to press for testing of what two new untreated vents release, and to require public monitoring data in its minimum siting criteria. Add a line in your own words, then send it to the county commissioners and state legislators at once, from your own email.</p>
 
   <div class="disclosure">Data visualizations and regulatory records are maintained separately at <a href="https://arborhillsmonitor.org/">Arbor Hills Monitor</a>. The Monitor's datasets and code are reproducible; the analysis and policy requests on this site are advocacy prepared by a resident.</div>
 
   <div class="thanks" id="thankyou">
     <strong>Thank you for writing the board.</strong>
-    <p style="margin:.4rem 0 0">Your letter is on its way from your own email. Every letter helps get these protections written into the minimum criteria while there is still time.</p>
+    <p style="margin:.4rem 0 0">Your letter is on its way from your own email. Every letter helps the County judge Arbor Hills by its monitoring results and write these protections into the minimum criteria.</p>
     <p class="signup" id="signup" hidden style="margin-top:.6rem"></p>
   </div>
 
@@ -183,7 +180,7 @@
   </fieldset>
 
   <div class="nudge" style="border-left-color:#2b5fb3;background:rgba(43,95,179,.09)">
-    <strong>Want to reach the committee that is actually writing these rules?</strong> The nine commissioners approve the final plan, but the county's Materials Management Plan Committee is writing the minimum siting criteria now. Its last scheduled meeting is December 9, when it plans to vote to approve the completed plan and send it to the commissioners; upcoming meeting dates are on the <a href="materials.html">policy materials page</a>. You can also write the committee members directly, using the county's own page: <a href="https://www.washtenaw.org/materials-management-planning" target="_blank" rel="noopener">Washtenaw County Materials Management Plan Committee: members and emails</a>.
+    <strong>Want to reach the committee that is actually writing these rules?</strong> The nine commissioners approve the final plan, but the county's Materials Management Plan Committee is writing the minimum siting criteria now. Upcoming meeting dates are on the <a href="materials.html">policy materials page</a>. You can also write the committee members directly, using the county's own page: <a href="https://www.washtenaw.org/materials-management-planning" target="_blank" rel="noopener">Washtenaw County Materials Management Plan Committee: members and emails</a>.
   </div>
 
   <div class="nudge" style="border-left-color:#1d6f42;background:rgba(29,111,66,.09)">
@@ -237,37 +234,42 @@
   var ALL = [CHAIR].concat(CC).concat(LEGISLATORS);
 
   // ---- The letter -------------------------------------------------------------
-  // Single fixed letter (Trisha, 2026-08-24; body replaced 2026-09-08 with Trisha's
-  // verbatim text): no rotation, no issue picker. The MMP-minimum-criteria letter, asking
-  // the County to write the detection-and-response protections into the *minimum* siting
-  // criteria now. Anchored on the March 14, 2025 AHW272R4 reading and a Part 115
-  // statutory-construction argument (full version at mmp-minimum-criteria-brief.html).
-  // LETTER_TEXT ends right before the signature; body() appends personal words +
-  // "Respectfully," + name/address. House-style fixes to Trisha's supplied text: em-dashes
-  // -> commas, en-dash -> hyphen (voice guide: no em-dashes; advocate not adversary; every
-  // figure traceable to the record).
-  var LETTER_SUBJECT = "Protect Washtenaw County: Require Independent Oversight at Arbor Hills";
+  // Single fixed letter (Trisha, 2026-08-24: one letter, no variations). Body rewritten
+  // 2026-12-05 (Trisha-directed) from the last 30 days of public comments (Nov 18 MMPC
+  // spoken + prepared + questions; Nov 20 WRP041048 comment; Dec 2 BOC written comments A
+  // and B). Lead message: a count of violation notices is not a compliance measure (AG
+  // office letter, Nov 6, 2026, quoted verbatim; GFL's Nov 18 MMPC slide "Air Quality
+  // Compliance Record"). Then the top three recurring messages: untreated passive vents
+  // (test what they release); monitoring data public within days + to fire departments;
+  // 852 children at Salem and Ridge Wood Elementary. Sources: GMW-15R2 82.9% 6/12/2026
+  // (Q2 2026 CJ quarterly report); TGP-17D 24.9% 9/29/2026 (SCS Q3 2026 status update,
+  // FOIA E700318); 24 quarters (GFL probe reports, FOIA E700131 + CJ quarterly reports);
+  // chloroform ~70x EPA residential soil-gas screening level (TGP-18D lab, June 2024);
+  // 852 = Spring 2026 state headcount (401 + 451). The earlier heat letter (AHW272R4,
+  // 177 F within its 180 F HOV) lives in git; its protections stay linked via
+  // proposed-protections/. LETTER_TEXT ends right before the signature; body() appends
+  // personal words + "Respectfully," + name/address. Voice: no em-dashes; methane wording
+  // per the 12/4 rule ("moved sideways underground, under Napier Road, into the soil
+  // across the street"), never the "b-word probes" phrasing.
+  var LETTER_SUBJECT = "Arbor Hills: judge compliance by the monitoring results, not violation notices";
 
   var LETTER_TEXT =
     "Dear Commissioners,\n\n" +
-    "Washtenaw County is now deciding what minimum siting criteria a new landfill or landfill expansion must meet. Please use this opportunity to establish clear, non-waivable protections for detecting and responding to subsurface heat at Arbor Hills.\n\n" +
-    "This matters because the existing regulatory system can classify a very hot well as compliant without resolving what is happening underground. On March 14, 2025, Arbor Hills gas well AHW272R4 reached 177°F, one of the highest wellhead temperatures in the assembled 2021-2026 record. Because EGLE had approved a 180°F Higher Operating Value for that well, the reading was not classified as a temperature exceedance and did not trigger the enhanced monitoring applied to cooler wells without an approved HOV.\n\n" +
-    "The compliance record matters too. On November 6, 2026, the Michigan Attorney General's office wrote that \"Arbor Hills still has not obtained compliance with Paragraph 5.12\" of its consent judgment, the paragraph covering methane that has moved underground east of Napier Road, and that \"EGLE uses the monitoring results that record methane exceedances to track and document Arbor Hills' noncompliance.\" At least one gas probe has read above the lower explosive limit in each of the 24 quarters since October 2020. A falling count of violation notices, like the one shown to the Materials Management Planning Committee on November 18, is not the compliance record. Please judge Arbor Hills by its monitoring results:\n\n" +
+    "Washtenaw County is writing the minimum siting criteria a new landfill must meet. Before the County relies on GFL's compliance record at Arbor Hills Landfill, please look at what that record measures.\n\n" +
+    "A count of violation notices does not measure compliance. At the November 18 meeting of the Materials Management Planning Committee, GFL presented its count of air-quality violations as its compliance record. On November 6, 2026, the Michigan Attorney General's office wrote that \"EGLE is aware that Arbor Hills has not obtained compliance with Paragraph 5.12\" of its consent judgment, and that \"EGLE uses the monitoring results that record methane exceedances to track and document Arbor Hills' noncompliance.\" EGLE has not assessed stipulated penalties, the letter says, \"because Arbor Hills has been working cooperatively with EGLE.\" Fewer violation notices does not mean the problem is fixed.\n\n" +
+    "The monitoring results show methane that has moved sideways underground, under Napier Road, into the soil across the street from the landfill. At gas probe GMW-15R2, methane read 82.9% on June 12, 2026, more than 16 times the lower explosive limit. At least one gas probe read at or above that limit in each of the 24 quarters since GFL took over in October 2020.\n\n" +
+    "That gas is now released into the open air, untreated. On September 28 and 29, 2026, two passive vents were installed beside probes GMW-15R2 and TGP-18D, east of Napier Road. The only lab test on record of that probe gas for toxic compounds, at TGP-18D in June 2024, found chloroform at about 70 times EPA's residential soil-gas screening level. That was gas in the ground, not air in a home. Another probe, TGP-17D, about 1,050 feet from the nearest homes, read 24.9% methane on September 29.\n\n" +
+    "Neighbors and fire departments cannot act on data they never see. That 24.9% reading became public only through a records request, in November.\n\n" +
+    "852 children attend Salem Elementary and Ridge Wood Elementary, both less than a mile from the waste.\n\n" +
+    "Please:\n\n" +
+    "1. Judge Arbor Hills by its monitoring results, not by its count of violation notices, before any decision on new landfill capacity or a host agreement. The fact check of the November 18 presentation quotes the Attorney General's letter:\n" +
     "https://arborhillsmonitor.org/fact-check-2026-11-18-mmpc/\n\n" +
-    "The complete proposed protections and supporting record are available here:\n\n" +
+    "2. Ask EGLE to require testing of what both vents release, for toxic compounds as well as methane, and to make the results public.\n\n" +
+    "3. Ask the Materials Management Planning Committee to write into the minimum siting criteria that gas-probe and gas-well monitoring data be posted publicly within days and shared with the fire departments that would respond, along with the other protections for detecting and responding to underground heat:\n" +
     "https://policy.arborhillsmonitor.org/proposed-protections/\n\n" +
-    "Please require, as minimum criteria for any new landfill or landfill expansion:\n\n" +
-    "1. Continuous wellhead monitoring, automatic alerts, and timely public access to temperature and gas-composition data.\n\n" +
-    "2. Defined corrective-action, root-cause-analysis, enhanced-monitoring, notification, and resolution requirements that apply when a well reaches specified temperature or gas-chemistry triggers, regardless of an approved HOV.\n\n" +
-    "3. Professional-engineer-certified Subsurface Elevated-Temperature and Smolder Prevention and Response Plans, including predefined coordination with fire departments, public-health agencies, and mutual-aid responders.\n\n" +
-    "These protections belong in the minimum criteria because host-community approval does not replace that tier. MCL 324.11585 requires a facility that is not automatically consistent to meet the MMP's minimum criteria. Host approval may substitute for supplemental criteria, but not for the minimum criteria.\n\n" +
-    "Part 115 also does not say that minimum criteria are limited to zoning, setbacks, or other lines on a map. It requires \"a siting process with a set of minimum criteria,\" and it applies that process to proposed facilities and expansions. EGLE's own guidance describes a system in which criteria may differ by facility type and county, and says those criteria should be objective and measurable.\n\n" +
-    "Most importantly, EGLE must independently determine whether a proposed facility is consistent with the applicable MMP when reviewing a construction-permit or operating-license application. EGLE cannot perform that statutory duty without reading the County's MMP, interpreting its criteria, and deciding whether the applicant has satisfied them. The County therefore needs to write criteria that are clear enough for EGLE to administer consistently, not vague aspirations that can be interpreted differently from one application to the next.\n\n" +
-    "A fuller textual and statutory-construction analysis is available here:\n\n" +
+    "These protections belong in the minimum criteria because host-community approval cannot waive them. MCL 324.11585 requires a facility that is not automatically consistent with the plan to meet its minimum criteria; host approval can stand in only for the supplemental criteria. The analysis is here:\n" +
     "https://policy.arborhillsmonitor.org/mmp-minimum-criteria-brief.html\n\n" +
-    "This proposal does not ask the County to issue landfill permits, conduct state inspections, or replace EGLE as the operating regulator. It asks the County to perform the planning responsibility the Legislature assigned to it: establish the objective development conditions an applicant must satisfy before a new landfill or expansion can be found consistent with Washtenaw County's plan.\n\n" +
-    "Please ask the Materials Management Planning Committee to include these protections in the minimum criteria. If the County concludes that Part 115 prohibits any of them, please require a written, publicly available legal analysis identifying the exact statutory conflict before approving a plan that leaves them out.\n\n" +
-    "The County has a meaningful decision to make now. Please ensure the final MMP gives EGLE clear, enforceable criteria to apply when GFL's application arrives.";
+    "Thank you for using the County's role to protect the people who live and go to school near Arbor Hills.";
 
   // Signup: a Google Form owned by kunst.trisha@gmail.com. An empty string keeps the
   // "Get updates" control hidden; this live URL shows it in the thank-you panel after a send.

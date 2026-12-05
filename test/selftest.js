@@ -21,25 +21,31 @@ ok('LETTER_SUBJECT and LETTER_TEXT are defined',
 ok('no rotation/issue-picker identifiers remain live',
    !/\b(OPEN|FIRE|ISSUES|applyRotation|initialRotation|shuffleRotation|curRot)\b/.test(htmlNB));
 
-// --- Paragraph content (traceable-to-record anchors) ---
-ok('names the minimum siting criteria lever',
-   html.includes('minimum siting criteria'));
-ok('cites the March 14, 2025 AHW272R4 177 degree F wellhead temperature reading',
-   html.includes('March 14, 2025') && html.includes('AHW272R4') &&
-   html.includes('177°F') && html.includes('wellhead temperature'));
-ok('states the 180 degree F HOV compliance-classification gap',
-   html.includes('180°F Higher Operating Value') &&
-   html.includes('not classified as a temperature exceedance'));
-ok('lists the three requested minimum-criteria protections',
-   html.includes('Continuous wellhead monitoring') &&
-   html.includes('regardless of an approved HOV') &&
-   html.includes('Subsurface Elevated-Temperature and Smolder Prevention and Response Plans'));
-ok('links the proposed-protections page and the Part 115 minimum-criteria brief',
+// --- Paragraph content (traceable-to-record anchors; letter rewritten 2026-12-05) ---
+ok('leads with: a count of violation notices does not measure compliance',
+   html.includes('A count of violation notices does not measure compliance'));
+ok('quotes the Nov 6, 2026 AG office letter verbatim (5.12 noncompliance + monitoring results)',
+   html.includes('November 6, 2026') &&
+   html.includes('EGLE is aware that Arbor Hills has not obtained compliance with Paragraph 5.12') &&
+   html.includes('EGLE uses the monitoring results that record methane exceedances to track and document'));
+ok('opens the methane facts with GMW-15R2, 82.9% on June 12, 2026',
+   html.includes('GMW-15R2, methane read 82.9% on June 12, 2026'));
+ok('uses the sideways-under-Napier wording, never "boundary probe"',
+   html.includes('moved sideways underground, under Napier Road, into the soil across the street') &&
+   !/boundary probe/i.test(htmlNB));
+ok('names the untreated passive vents and the TGP-18D chloroform result',
+   html.includes('two passive vents') && html.includes('chloroform at about 70 times'));
+ok('cites TGP-17D 24.9% and the public-data ask',
+   html.includes('24.9% methane on September 29') && html.includes('posted publicly within days'));
+ok('names both elementary schools with the 852 headcount',
+   html.includes('852 children attend Salem Elementary and Ridge Wood Elementary'));
+ok('names the minimum siting criteria lever and MCL 324.11585',
+   html.includes('minimum siting criteria') && html.includes('MCL 324.11585'));
+ok('links the fact check, proposed-protections page and the minimum-criteria brief',
+   html.includes('https://arborhillsmonitor.org/fact-check-2026-11-18-mmpc/') &&
    html.includes('https://policy.arborhillsmonitor.org/proposed-protections/') &&
    html.includes('https://policy.arborhillsmonitor.org/mmp-minimum-criteria-brief.html'));
-ok('states EGLE must independently determine MMP consistency (the independent-oversight ask)',
-   html.includes('independently determine whether a proposed facility is consistent') &&
-   html.includes('MCL 324.11585'));
+ok('no stale "December 9 plan vote" claim', !/December 9/.test(html));
 
 // --- Loader: the single letter is wired at load ---
 ok('loadLetter() sets subject + boiler from the fixed constants',
