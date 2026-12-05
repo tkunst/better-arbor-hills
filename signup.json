@@ -1,0 +1,6 @@
+{
+  "_comment": "The sign-up button shown on every content page. Rebuild with `node tools/signup-button.js`; `--check` is the gate. The form is a Google Form owned by kunst.trisha@gmail.com (CLAUDE.md, Signup / storage ownership). The letter tool's post-send link in index.html uses the same URL (SIGNUP_FORM_URL).",
+  "url": "https://forms.gle/rqtwv47eifd2xLZr9",
+  "lead": "Help keep Arbor Hills in public view",
+  "label": "Volunteer or get updates"
+}

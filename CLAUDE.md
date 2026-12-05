@@ -22,6 +22,10 @@ Monitor"). **Never** an advocacy CTA on the monitor, and never anything that blu
 evidence/advocacy line. Asking for questions is not advocacy (Trisha, 2026-11-12): the
 Monitor may carry an "Ask a data scientist" button, and each answer is posted on the
 site it belongs on, factual answers on the Monitor and policy answers here.
+A sign-up is not advocacy either (Trisha, 2026-12-05): the "Volunteer or get updates"
+button (the kunst.trisha Google Form, `signup.json`) sits on every content page here, and
+on the Monitor's homepage and its visualizations (thermal map, wellfield explorer, SEM
+exceedance map; NOT `thermal-map-embed`, which third parties iframe).
 Data visualizations (thermal map, wellfield explorer) now live on the **Monitor**
 (`arbor-hills-monitor/site/`); this repo's old `thermal-map/`, `thermal-map-embed/`, and
 `wellfield-explorer/` are redirects there.
@@ -48,6 +52,9 @@ This repo has no `pytest`, no GitHub Actions CI. The equivalent-strength gate is
    redirect stubs) carries the legal footer built from `footer-canonical.json`, a vendored
    copy of the Monitor's `footer/canonical-footer.json`; the `footer-drift` workflow also
    fails if the two copies differ (on PRs and monthly). New pages need the footer.
+   `node test/signup-button.test.js` checks that every content page carries the one
+   sign-up block from `signup.json` (rebuild every page with `node tools/signup-button.js`;
+   `--check` is the gate; a new page gets its block from the same command).
    `node test/meeting-card.test.js` and `node test/page-rules.test.js` cover the
    meeting card and the `<span data-next-meeting>` date mentions (configured once in
    `meeting-card.json`, a list of meetings; rebuild every page with
