@@ -1,6 +1,8 @@
 {
-  "_comment": "The sign-up button shown on every content page. Rebuild with `node tools/signup-button.js`; `--check` is the gate. The form is a Google Form owned by kunst.trisha@gmail.com (CLAUDE.md, Signup / storage ownership). The letter tool's post-send link in index.html uses the same URL (SIGNUP_FORM_URL).",
-  "url": "https://forms.gle/rqtwv47eifd2xLZr9",
+  "_comment": "The sign-up button shown on every content page. Rebuild with `node tools/signup-button.js`; `--check` is the gate; `--link <source>` prints a prefilled link for an email or post (e.g. --link wave1-orgs). The form is a Google Form owned by kunst.trisha@gmail.com (CLAUDE.md, Signup / storage ownership). Each page's button carries its own source value (`policy:<page>`) in the form's 'Where did you find this form?' question, so sign-ups can be traced to a page or a wave. The letter tool's post-send link in index.html uses the same form (SIGNUP_FORM_URL).",
+  "url": "https://docs.google.com/forms/d/e/1FAIpQLSfBp8PxLcqdpm-9vZY4bY53vnHmNv5IqbX7roqS7pF-Nx5eCg/viewform",
+  "source_entry": "entry.457905814",
+  "source_prefix": "policy:",
   "lead": "Help keep Arbor Hills in public view",
   "label": "Volunteer or get updates"
 }

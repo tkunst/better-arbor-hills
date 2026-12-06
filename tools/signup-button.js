@@ -2,8 +2,13 @@
 //
 //   node tools/signup-button.js          write or refresh the button block in every page
 //   node tools/signup-button.js --check  exit 1 if any page is missing it or out of date
+//   node tools/signup-button.js --link wave1-orgs   print a prefilled link for a mailing or post
 //
-// Configured in ONE place, signup.json (url, lead, label). Trisha, 2026-12-05: the
+// Configured in ONE place, signup.json (url, source_entry, source_prefix, lead, label).
+// Every page's link prefills the form's "Where did you find this form?" question with
+// `policy:<page path>` (Google Forms prefilled links: ?usp=pp_url&entry.N=value), so a
+// sign-up can be traced to the page it came from; --link makes the same kind of link for
+// a wave or an email (source = whatever you pass). Trisha, 2026-12-05: the
 // "Volunteer or get updates" button goes on every page of this site (the Monitor carries
 // its own copy on the homepage and the visualizations). The block is written between
 // <!-- signup:start --> and <!-- signup:end -->, right after the first <div class="wrap">
@@ -28,10 +33,11 @@ function esc(s) {
 
 function loadConfig() {
   const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
-  for (const k of ['url', 'lead', 'label']) {
+  for (const k of ['url', 'source_entry', 'source_prefix', 'lead', 'label']) {
     if (typeof cfg[k] !== 'string' || !cfg[k].trim()) throw new Error('signup.json: missing ' + k);
   }
   if (!/^https:\/\//.test(cfg.url)) throw new Error('signup.json: url must be https');
+  if (!/^entry\.\d+$/.test(cfg.source_entry)) throw new Error('signup.json: source_entry must look like entry.123');
   if (/—/.test(cfg.lead + cfg.label)) throw new Error('signup.json: no em-dashes');
   return cfg;
 }
@@ -39,7 +45,13 @@ function loadConfig() {
 // The block. Inline styles only, so it drops into any page unchanged. The tint is the
 // site's orange at low alpha (reads on light and dark backgrounds); the button is the
 // same orange with near-black text (contrast about 8:1).
-function render(cfg) {
+// The form link with the source prefilled. `source` is free text (a page path or a wave
+// name); it is URL-encoded, and the value lands in the form's source question.
+function formLink(cfg, source) {
+  return cfg.url + '?usp=pp_url&' + cfg.source_entry + '=' + encodeURIComponent(source);
+}
+
+function render(cfg, source) {
   const bar = 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;'
     + 'gap:8px 16px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;'
     + 'font-size:.9rem;line-height:1.5;padding:.55rem .9rem;border-radius:8px;margin:0 0 1rem;'
@@ -49,7 +61,7 @@ function render(cfg) {
     + 'white-space:nowrap';
   return START + '\n'
     + '<div class="signup-bar" style="' + bar + '"><span>' + esc(cfg.lead) + '</span>'
-    + '<a href="' + esc(cfg.url) + '" target="_blank" rel="noopener noreferrer" style="' + btn + '">'
+    + '<a href="' + esc(formLink(cfg, source)) + '" target="_blank" rel="noopener noreferrer" style="' + btn + '">'
     + esc(cfg.label) + ' <span aria-hidden="true">&rarr;</span></a></div>\n'
     + END;
 }
@@ -95,15 +107,26 @@ function apply(html, block) {
   return html.slice(0, at) + block + '\n' + html.slice(at);
 }
 
+// A page's source value: the prefix + its path without index.html ("policy:capacity/").
+function pageSource(cfg, rel) {
+  return cfg.source_prefix + rel.replace(/(^|\/)index\.html$/, '$1');
+}
+
 function main(argv) {
   const check = argv.includes('--check');
   const cfg = loadConfig();
-  const block = render(cfg);
+  const linkAt = argv.indexOf('--link');
+  if (linkAt !== -1) {
+    const source = argv[linkAt + 1];
+    if (!source) throw new Error('--link needs a source name, e.g. --link wave1-orgs');
+    console.log(formLink(cfg, source));
+    return 0;
+  }
   let stale = 0;
   for (const rel of contentPages()) {
     const full = path.join(ROOT, rel);
     const html = fs.readFileSync(full, 'utf8');
-    const next = apply(html, block);
+    const next = apply(html, render(cfg, pageSource(cfg, rel)));
     if (next === html) continue;
     if (check) { stale++; console.log('  OUT OF DATE  ' + rel); continue; }
     fs.writeFileSync(full, next);
@@ -116,6 +139,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { render, apply, contentPages, insertionPoint, isStub, loadConfig, START, END };
+module.exports = { render, apply, contentPages, insertionPoint, isStub, loadConfig, formLink, pageSource, START, END };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

@@ -54,7 +54,9 @@ This repo has no `pytest`, no GitHub Actions CI. The equivalent-strength gate is
    fails if the two copies differ (on PRs and monthly). New pages need the footer.
    `node test/signup-button.test.js` checks that every content page carries the one
    sign-up block from `signup.json` (rebuild every page with `node tools/signup-button.js`;
-   `--check` is the gate; a new page gets its block from the same command).
+   `--check` is the gate; a new page gets its block from the same command). Each page's
+   link prefills the form's source question with `policy:<page>`; `node tools/signup-button.js
+   --link <name>` prints the same kind of link for a wave or mailing (added 2026-12-05).
    `node test/meeting-card.test.js` and `node test/page-rules.test.js` cover the
    meeting card and the `<span data-next-meeting>` date mentions (configured once in
    `meeting-card.json`, a list of meetings; rebuild every page with

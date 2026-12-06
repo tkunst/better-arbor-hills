@@ -15,8 +15,8 @@ function ok(name, cond, extra) {
 }
 
 const cfg = sb.loadConfig();
-const block = sb.render(cfg);
 const pages = sb.contentPages();
+const block = sb.render(cfg, sb.pageSource(cfg, 'materials.html'));
 
 ok('at least 15 content pages found', pages.length >= 15, String(pages.length));
 ok('redirect stubs are skipped', !pages.some((p) => /^(thermal-map|thermal-map-embed|wellfield-explorer)\//.test(p)),
@@ -24,6 +24,10 @@ ok('redirect stubs are skipped', !pages.some((p) => /^(thermal-map|thermal-map-e
 ok('the letter tool and the materials hub are content pages', pages.includes('index.html') && pages.includes('materials.html'));
 
 ok('block links the configured form over https', block.includes('href="https://') && block.includes(cfg.url));
+ok('block prefills the source question with the page', block.includes(cfg.source_entry + '=policy%3Amaterials.html'));
+ok('pageSource drops index.html and keeps the folder', sb.pageSource(cfg, 'capacity/index.html') === 'policy:capacity/'
+  && sb.pageSource(cfg, 'new-landfill/questions.html') === 'policy:new-landfill/questions.html');
+ok('--link style source is URL-encoded', sb.formLink(cfg, 'wave 1/orgs').endsWith('=wave%201%2Forgs'));
 ok('block opens in a new tab with noopener noreferrer', /target="_blank" rel="noopener noreferrer"/.test(block));
 ok('block has the label and the lead', block.includes(cfg.label) && block.includes(cfg.lead));
 ok('arrow is inside an aria-hidden span', /<span aria-hidden="true">&rarr;<\/span>/.test(block));
@@ -34,7 +38,7 @@ for (const rel of pages) {
   const html = fs.readFileSync(path.join(root, rel), 'utf8');
   const starts = html.split(sb.START).length - 1;
   ok(rel + ': exactly one sign-up block', starts === 1, starts + ' found');
-  ok(rel + ': block is current', html.includes(block));
+  ok(rel + ': block is current, with its own source', html.includes(sb.render(cfg, sb.pageSource(cfg, rel))));
   const bodyAt = html.search(/<body[^>]*>/);
   ok(rel + ': block sits in the body, before the first h1', bodyAt !== -1 && html.indexOf(sb.START) > bodyAt
     && html.indexOf(sb.START) < html.search(/<h1[\s>]/));
