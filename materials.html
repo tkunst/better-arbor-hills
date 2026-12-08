@@ -21,6 +21,7 @@
     --hub: #2b5fb3; --hub-sub: #444444;
     --cta-border: #1d6f42; --cta-bg: #edf5ef; --cta-bg-hover: #e2efe7; --cta-eyebrow: #1d6f42; --cta-title: #1a1a1a; --cta-sub: #3f5a48;
     --alt-border: #ef8a22; --alt-bg: #fff4e3; --alt-bg-hover: #ffe8cc; --alt-eyebrow: #9a4f08; --alt-sub: #7c4f1c;
+    --cap-border: #6b46c1; --cap-bg: #f4f0fc; --cap-bg-hover: #ebe3fa; --cap-eyebrow: #5b3aa8; --cap-sub: #4d3f6e;
     --disc-bg: #f6f4ef; --disc-border: #d8d5cd; --disc-text: #444444;
     --serif: Georgia, 'Times New Roman', serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -35,6 +36,7 @@
       --hub: #7fb4ea; --hub-sub: #bdbdbd;
       --cta-border: #3f9e6b; --cta-bg: #15241b; --cta-bg-hover: #1a2c21; --cta-eyebrow: #6fd39c; --cta-title: #f0f0f0; --cta-sub: #9db3a5;
       --alt-border: #f5a63e; --alt-bg: #2f2210; --alt-bg-hover: #392a15; --alt-eyebrow: #f8b85e; --alt-sub: #dcbb8c;
+      --cap-border: #a78bfa; --cap-bg: #211a33; --cap-bg-hover: #2a2140; --cap-eyebrow: #c4b5fd; --cap-sub: #c9bde6;
       --disc-bg: #1c1d20; --disc-border: #34353a; --disc-text: #bdbdbd;
     }
   }
@@ -103,6 +105,11 @@
   .feat.alt { border-color: var(--alt-border); background: var(--alt-bg); }
   .feat.alt:hover { background: var(--alt-bg-hover); }
   .feat.alt .eb, .feat.alt .arrow { color: var(--alt-eyebrow); }
+  .feat.cap { border-color: var(--cap-border); background: var(--cap-bg); }
+  .feat.cap:hover { background: var(--cap-bg-hover); }
+  .feat.cap .eb, .feat.cap .arrow { color: var(--cap-eyebrow); }
+  .feat.cap .ft { color: var(--fg); }
+  .feat.cap .fs { color: var(--cap-sub); }
   .feat.alt .ft { color: var(--cta-title); }
   .feat.alt .fs { color: var(--alt-sub); }
   .cols { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 2.5rem; align-items: start; }
@@ -198,8 +205,8 @@
 <span class="ft">Explosive Gas Beside Arbor Hills, and No One Told the Neighbors <span class="arrow" aria-hidden="true">&rarr;</span></span>
 <span class="fs">Methane at the landfill's boundary probes has topped the explosive limit for years. The public record of what the operator and EGLE did, and who was told, with a one-page guide to home explosive gas alarms.</span>
 </a>
-<a class="feat hub" href="capacity/">
-<span class="eb">Interactive</span>
+<a class="feat cap" href="capacity/">
+<span class="eb">Capacity</span>
 <span class="ft">How much landfill space does Southeast Michigan have left? <span class="arrow" aria-hidden="true">&rarr;</span></span>
 <span class="fs">Choose which landfills to count, then see how Canadian waste, recycling, food waste and the Pine Tree Acres expansion change the years of space left.</span>
 </a>
