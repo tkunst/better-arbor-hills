@@ -13,14 +13,14 @@ const block = id => { const m = page.match(new RegExp('<script id="' + id + '">(
 const ms = page.indexOf('<script id="model">'), me = page.indexOf('</script>', ms) + '</script>'.length;
 ok('model block sha256 is the reviewed b2089218', crypto.createHash('sha256').update(page.slice(ms, me)).digest('hex') === MODEL_SHA);
 
-// 2. Today at 52 miles reproduces 16.2 years, FY2036, FY2042; the page opens there with Pine Tree Acres off.
+// 2. Today at 52 miles reproduces 16.2 years, FY2036, FY2042; the page opens on SEMCOG + Pine Tree Acres (Naud Dec 9 deck, Trisha 12/14).
 const ctx = {module: {exports: {}}, Math, JSON}; vm.createContext(ctx);
 vm.runInContext(block('model'), ctx); vm.runInContext(block('simple'), ctx);
 const S = ctx.module.exports.simple, a = S.answers(S.simpleState('A'));
 ok('Today 52 miles = 16.2 years', a.left.toFixed(1) === '16.2');
 ok('Today 52 miles falls below 5.5 years in FY2036', a.below === 2036);
 ok('Today 52 miles runs out in FY2042', a.full === 2042);
-ok('page opens on Today (Pine Tree Acres off)', /var state = simpleState\('A'\);/.test(page));
+ok('page opens on the Dec 9 deck assumptions (SEMCOG, Pine Tree Acres on)', /var state = simpleState\('C'\); state\.miles = 'semcog';/.test(page));
 
 // 3. Publication hygiene.
 ok('no draft banner', !/class="draft">/.test(page));

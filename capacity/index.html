@@ -993,7 +993,9 @@ var UI = (function () {
 <script id="page">
 (function () {
   var $ = UI.$;
-  var state = simpleState('A');  // 52 miles, Today: Pine Tree Acres expansion off (Trisha 11/10: no construction permit yet)
+  // Opens on Matt Naud's Dec 9, 2026 MMPC deck assumptions (Trisha 12/14): SEMCOG counties, Pine Tree Acres expansion on, Smiths Creek county-only.
+  // (Was 52 miles, Today, expansion off: Trisha 11/10, no construction permit yet.)
+  var state = simpleState('C'); state.miles = 'semcog';
   var mem = membership();
   var START_NOTE = {semcog: "Livingston, Macomb, Monroe, Oakland, St. Clair, Washtenaw, Wayne. Calculated", 35: '', 45: '', 52: ''};
 
