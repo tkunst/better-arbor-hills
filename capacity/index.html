@@ -196,10 +196,9 @@ footer { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--bord
       <div class="lab">Scenario</div>
       <div class="presets" id="presets">
         <button type="button" data-p="A">Today</button>
-        <button type="button" data-p="C">+ Pine Tree Acres expands</button>
         <button type="button" data-p="R">+ 35% recycling</button>
       </div>
-      <p class="hint"><b>Today</b>: 26% recycling, Canadian waste unchanged, no Pine Tree Acres expansion. In every scenario, Arbor Hills counts only its permitted space.</p>
+      <p class="hint"><b>Today</b>: 26% recycling, Canadian waste unchanged, and the approved Pine Tree Acres expansion (75 million cubic yards, assumed to open in FY2030) in the groups that include Pine Tree Acres. In every scenario, Arbor Hills counts only its permitted space.</p>
     </div>
     <div class="ctl">
       <label for="canada">Canadian waste still coming <output id="canada-o"></output></label>
@@ -294,7 +293,7 @@ footer { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--bord
     <li><b>Data.</b> EGLE, Report of Solid Waste Landfilled in Michigan, FY2025: Table 4 (each landfill's remaining permitted space and space used in FY2025, in cubic yards), Table 14 and Appendix D (Canadian waste by landfill). McGill Road's 781,000 cubic yard expansion (EGLE construction permit 4188, issued October 30, 2025) is included; it comes after the FY2025 report.</li>
     <li><b>Starting points.</b> A starting point is the group of landfills counted as one shared pool of space.
       <br>&bull; <b>35, 45 or 52 miles or less:</b> the Type II landfills that are this many straight-line miles or less from the Washtenaw County line.
-      <br>&bull; <b>SEMCOG counties:</b> the Type II landfills in the seven counties of the Southeast Michigan Council of Governments (SEMCOG): Livingston, Macomb, Monroe, Oakland, St. Clair, Washtenaw and Wayne. This starting point groups landfills by SEMCOG's seven counties, using the same EGLE data as the others. SEMCOG has not published a landfill-space figure (checked November 9, 2026); its Southeast Michigan Materials Management Dashboard covers waste generated, facilities and local ordinances. Compared with the 35-mile starting point, it leaves out 3 landfills that are within 35 miles of the Washtenaw County line but outside these seven counties (McGill Road, Citizens Disposal and Granger Wood Street; 21.7 million cubic yards) and adds Pine Tree Acres (Macomb County, 47 miles). The 35-mile starting point gives 17.1 years at Today's settings. The two groups hold about the same space (156.5 vs 155.9 million cubic yards); the SEMCOG group runs out sooner because Pine Tree Acres takes a large percentage of Canadian waste.
+      <br>&bull; <b>SEMCOG counties:</b> the Type II landfills in the seven counties of the Southeast Michigan Council of Governments (SEMCOG): Livingston, Macomb, Monroe, Oakland, St. Clair, Washtenaw and Wayne. This starting point groups landfills by SEMCOG's seven counties, using the same EGLE data as the others. SEMCOG has not published a landfill-space figure (checked November 9, 2026); its Southeast Michigan Materials Management Dashboard covers waste generated, facilities and local ordinances. Compared with the 35-mile starting point, it leaves out 3 landfills that are within 35 miles of the Washtenaw County line but outside these seven counties (McGill Road, Citizens Disposal and Granger Wood Street; 21.7 million cubic yards) and adds Pine Tree Acres (Macomb County, 47 miles). The 35-mile starting point gives 17.1 years at Today's settings. Without the Pine Tree Acres expansion, the two groups hold about the same space (156.5 vs 155.9 million cubic yards) and the SEMCOG group runs out sooner because Pine Tree Acres takes a large percentage of Canadian waste.
       <br>&bull; <b>Smiths Creek</b> (St. Clair County) served only St. Clair County in FY2025, so it is counted for that county's waste only, not as shared space: SEMCOG counties lists 10 landfills, 9 of them shared.
       <br>&bull; Arbor Hills is counted at its currently permitted capacity only (7,219,565 cubic yards remaining, EGLE FY2025 Table 4) and takes waste until that space is full, in every scenario. When one landfill fills or closes, its waste goes to the others that have more than 5 years of space left, in proportion to what they already take (phased in between 5 and 6 years). If those cannot take it all, the rest goes to every open landfill in proportion to what it takes.</li>
     <li><b>Canadian waste.</b> The slider sets the share of FY2025's Canadian waste that keeps coming (100% = unchanged). Canadian waste took about 21% of the weight landfilled in the 52-mile region in FY2025 (calculated from EGLE FY2025 report, Appendix D), or about 23% of the space used (calculated from Appendix D and Table 4). Canadian waste is not part of the recycling rate or the food waste goal.</li>
@@ -306,7 +305,7 @@ footer { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--bord
       <br>&bull; <b>Food only.</b> About 20 of those 100 tons are food. Diverting 25% of that food removes 5 tons, so 95 tons go to the landfill.
       <br>&bull; <b>Recycling to 30%, then food.</b> On this page's assumption that 26% of all of it was recycled, the 100 tons are what was left of about 135 tons thrown out. Recycling 30% instead of 26% takes 4 more points of those 135 tons, about 5.4 tons, so 94.6 tons are left. About 18.9 of them are food; diverting 25% of it removes 4.7 tons, so about 89.9 tons go to the landfill.
       <br>Recycling comes off first, then the food goal applies to the food still headed to the landfill, so no ton is counted twice.</li>
-    <li><b>Scenarios.</b> Each button adds one change to the one before: Today, then the Pine Tree Acres expansion, then 35% recycling reached by FY2032. At 35 or 45 miles, &ldquo;+ 35% recycling&rdquo; is Today plus 35% recycling, since Pine Tree Acres is not in those groups.</li>
+    <li><b>Scenarios.</b> Today counts the approved Pine Tree Acres expansion, as the December 9, 2026 MMPC deck does; uncheck the expansion in step 2 to see the region without it. &ldquo;+ 35% recycling&rdquo; is Today plus 35% recycling reached by FY2032. At 35 or 45 miles, Today has no expansion, since Pine Tree Acres is not in those groups.</li>
     <li><b>Share of waste - Canadian (by space)</b> shows the Canadian proportion of the space used (EGLE FY2025 Appendix D and Table 4), after your settings are applied. Pine Tree Acres and Carleton Farms are the two largest receivers of Canadian waste as of FY2025.</li>
     <li><b>Years of space left today</b> is the starting point's shared space divided by one year of its waste at the FY2025 rate (EGLE's capacity formula), after your Canadian-waste, recycling and food settings, counting any goal as already reached and Pine Tree Acres as already open if it is on. It is not the space available to Washtenaw County under its plan.</li>
     <li><b>Falls below 5.5 years</b> and <b>runs out</b> come from a year-by-year run starting in FY2026: each landfill fills, closes, and passes its customers on. 5.5 years (66 months) is the planning test a county applies to the waste it <i>generates</i>; here it is applied to the waste <i>buried</i> in the whole group of landfills only as a stress check, not as that test.</li>
@@ -667,7 +666,7 @@ if (typeof module !== 'undefined') module.exports = {LANDFILLS: LANDFILLS, DEFAU
 //  - landfill lists, starting-point membership and per-milestone status rows, all read from the model's own output.
 // For every November 7 input with canGoals off, simpleParams and answers give exactly that version's results (tests/alt-equivalence-test.js).
 var SIMPLE_PTA_YEAR = 2030;
-var SCENARIO_BASE = {A: 'A', C: 'C', R: 'C'};  // R = C (Pine Tree Acres) + 35% recycling from today's 26% start
+var SCENARIO_BASE = {A: 'C', R: 'C'};  // Today includes the Pine Tree Acres expansion where the group has it (Naud Dec 9 deck, Trisha 12/14); R = Today + 35% recycling
 var STARTS = [35, 45, 52, 'semcog'];  // 52 miles is the default; SEMCOG last
 var START_NAMES = {semcog: 'SEMCOG counties', 35: '35 miles or less', 45: '45 miles or less', 52: '52 miles or less'};
 var START_LONG = {semcog: "Landfills in SEMCOG's seven counties", 35: 'Landfills 35 miles or less from the Washtenaw County line',
@@ -699,7 +698,7 @@ function simpleParams(s) {
   else if (s.miles && s.miles !== 52) { p.region = 'ring'; p.ringMi = s.miles; }
   else p.region = 'r52';
   if (p.recycle < p.recycleStart) p.recycle = p.recycleStart;
-  p.pta = s.pta ? 75 : 0;
+  p.pta = s.pta && ptaPossible(s.miles) ? 75 : 0;  // the expansion only counts in groups that include Pine Tree Acres
   p.ptaYear = SIMPLE_PTA_YEAR;
   return p;
 }
@@ -995,7 +994,7 @@ var UI = (function () {
   var $ = UI.$;
   // Opens on Matt Naud's Dec 9, 2026 MMPC deck assumptions (Trisha 12/14): SEMCOG counties, Pine Tree Acres expansion on, Smiths Creek county-only.
   // (Was 52 miles, Today, expansion off: Trisha 11/10, no construction permit yet.)
-  var state = simpleState('C'); state.miles = 'semcog';
+  var state = simpleState('A'); state.miles = 'semcog';  // Today = SEMCOG + expansion
   var mem = membership();
   var START_NOTE = {semcog: "Livingston, Macomb, Monroe, Oakland, St. Clair, Washtenaw, Wayne. Calculated", 35: '', 45: '', 52: ''};
 
@@ -1004,7 +1003,7 @@ var UI = (function () {
     function names(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
     return 'Calculated: SEMCOG has not published a landfill-space figure (checked November 9, 2026). Compared with the 35-mile starting point, the SEMCOG counties leave out ' + lo.n +
       ' landfills that are within 35 miles of the Washtenaw County line but outside those counties (' + names(lo.names) + '; ' + (lo.cy / 1e6).toFixed(1) + ' million cubic yards)' +
-      (add.n ? ' and add ' + names(add.names) : '') + '. The 35-mile starting point gives ' + baseFor(35).left.toFixed(1) + ' years at Today\u2019s settings. The two groups hold about the same space (156.5 vs 155.9 million cubic yards); the SEMCOG group runs out sooner because Pine Tree Acres takes a large percentage of Canadian waste.';
+      (add.n ? ' and add ' + names(add.names) : '') + '. The 35-mile starting point gives ' + baseFor(35).left.toFixed(1) + ' years at Today\u2019s settings. Without the Pine Tree Acres expansion, the two groups hold about the same space (156.5 vs 155.9 million cubic yards) and the SEMCOG group runs out sooner because Pine Tree Acres takes a large percentage of Canadian waste.';
   }
 
   function baseFor(mi) { var b = simpleState('A'); b.miles = mi; return answers(b); }
@@ -1019,8 +1018,8 @@ var UI = (function () {
     Array.prototype.forEach.call(document.querySelectorAll('#starts input'), function (inp) {
       inp.addEventListener('change', function () {
         var v = inp.value === 'semcog' ? 'semcog' : +inp.value;
-        state.miles = v; if (!ptaPossible(v)) { if (state.pta) state.ptaAuto = true; state.pta = false; if (state.scenario === 'C') state.scenario = 'A'; }
-        else if ((state.scenario === 'R' || state.scenario === 'C') && !state.pta && state.ptaAuto) { state.pta = true; state.ptaAuto = false; }  // restore the expansion only if the page (not the reader) turned it off
+        state.miles = v; if (!ptaPossible(v)) { if (state.pta) state.ptaAuto = true; state.pta = false; }
+        else if (!state.pta && state.ptaAuto) { state.pta = true; state.ptaAuto = false; }  // restore the expansion only if the page (not the reader) turned it off
         update();
       });
     });
@@ -1056,10 +1055,8 @@ var UI = (function () {
     Array.prototype.forEach.call(document.querySelectorAll('#presets button'), function (b) {
       var name = b.getAttribute('data-p'), s = simpleState(name);
       var same = state.foodCut === 0 && s.canada === state.canada && s.recycle === state.recycle && (s.goalYear === state.goalYear || state.recycle === 26) &&
-        (s.pta === state.pta || (name === 'R' && !ptaPossible(state.miles))) && name === state.scenario;
+        (s.pta === state.pta || !ptaPossible(state.miles)) && name === state.scenario;
       b.className = same ? 'on' : '';
-      b.disabled = name === 'C' && !ptaPossible(state.miles);
-      b.title = b.disabled ? 'Pine Tree Acres is not in this starting point. Choose 52 miles or SEMCOG counties.' : '';
     });
     $('recycle').min = simpleParams(state).recycleStart;
     // Step 3

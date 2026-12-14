@@ -13,14 +13,23 @@ const block = id => { const m = page.match(new RegExp('<script id="' + id + '">(
 const ms = page.indexOf('<script id="model">'), me = page.indexOf('</script>', ms) + '</script>'.length;
 ok('model block sha256 is the reviewed b2089218', crypto.createHash('sha256').update(page.slice(ms, me)).digest('hex') === MODEL_SHA);
 
-// 2. Today at 52 miles reproduces 16.2 years, FY2036, FY2042; the page opens on SEMCOG + Pine Tree Acres (Naud Dec 9 deck, Trisha 12/14).
+// 2. The Nov 7 reproduction (52 miles, no expansion): 16.2 years, FY2036, FY2042. Today now includes the
+//    Pine Tree Acres expansion (Naud Dec 9 deck, Trisha 12/14) and the page opens on SEMCOG: 19.8 years.
 const ctx = {module: {exports: {}}, Math, JSON}; vm.createContext(ctx);
 vm.runInContext(block('model'), ctx); vm.runInContext(block('simple'), ctx);
-const S = ctx.module.exports.simple, a = S.answers(S.simpleState('A'));
-ok('Today 52 miles = 16.2 years', a.left.toFixed(1) === '16.2');
-ok('Today 52 miles falls below 5.5 years in FY2036', a.below === 2036);
-ok('Today 52 miles runs out in FY2042', a.full === 2042);
-ok('page opens on the Dec 9 deck assumptions (SEMCOG, Pine Tree Acres on)', /var state = simpleState\('C'\); state\.miles = 'semcog';/.test(page));
+const S = ctx.module.exports.simple;
+const noPta = S.simpleState('A'); noPta.pta = false; const a = S.answers(noPta);
+ok('52 miles, no expansion = 16.2 years', a.left.toFixed(1) === '16.2');
+ok('52 miles, no expansion falls below 5.5 years in FY2036', a.below === 2036);
+ok('52 miles, no expansion runs out in FY2042', a.full === 2042);
+const sem = S.simpleState('A'); sem.miles = 'semcog';
+ok('Today includes the expansion', sem.pta === true);
+ok('Today, SEMCOG = 19.8 years', S.answers(sem).left.toFixed(1) === '19.8');
+const r35 = S.simpleState('A'); r35.miles = 35; r35.pta = false;
+const r35on = S.simpleState('A'); r35on.miles = 35;
+ok('expansion ignored at 35 miles', S.answers(r35).left === S.answers(r35on).left);
+ok('page opens on Today at SEMCOG', /var state = simpleState\('A'\); state\.miles = 'semcog';/.test(page));
+ok('no Pine Tree Acres preset button', !/data-p="C"/.test(page));
 
 // 3. Publication hygiene.
 ok('no draft banner', !/class="draft">/.test(page));
