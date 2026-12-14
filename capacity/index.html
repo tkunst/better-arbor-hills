@@ -184,6 +184,7 @@ footer { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--bord
     <div class="scroll" id="list"></div>
     <p class="notcounted">Space and use: EGLE FY2025 Table 4.</p>
     <p class="notcounted" id="notcounted"></p>
+    <p class="notcounted" id="deck-note" style="margin-top:1em"></p>
   </div>
 </section>
 
@@ -1036,8 +1037,10 @@ var UI = (function () {
     $('list').innerHTML = UI.listTable(rows, {extra: UI.ptaExtra(state.miles), ptaOn: state.pta && ptaPossible(state.miles)});
     var out = [];
     if (mem.pta.indexOf(state.miles) < 0) out.push('Pine Tree Acres (Macomb County, 47.0 miles) is shown for reference only: it is not in this group.');
-    if (state.miles === 'semcog') out.push('Smiths Creek served only St. Clair County in FY2025, so it is counted for that county only. Not counted at any distance: Type III landfills, which take construction debris and industrial waste but not municipal and commercial waste (Matlin Road, Liberty Environmentalists). ' + semNote() + ' How this compares with the December 9, 2026 MMPC deck (RRS): the deck\u2019s figures (about 22 years with the Pine Tree Acres expansion, 14.6 without) match this page\u2019s data when two things change. (1) Smiths Creek counts as space any SEMCOG county can use; this page counts it for St. Clair County only. (2) The expansion is about 88 million cubic yards (Pine Tree Acres\u2019 31 years at its FY2025 intake); this page uses 75 million cubic yards, the operator\u2019s estimate.');
+    if (state.miles === 'semcog') out.push('Smiths Creek served only St. Clair County in FY2025, so it is counted for that county only. Not counted at any distance: Type III landfills, which take construction debris and industrial waste but not municipal and commercial waste (Matlin Road, Liberty Environmentalists). ' + semNote());
     else out.push('Not counted at any distance: Type III landfills, which take construction debris and industrial waste but not municipal and commercial waste (Matlin Road, Liberty Environmentalists).');
+    var deck = state.miles === 'semcog' ? 'How this compares with the December 9, 2026 MMPC deck (RRS): the deck\u2019s figures (about 22 years with the Pine Tree Acres expansion, 14.6 without) match this page\u2019s data when two things change. (1) Smiths Creek counts as space any SEMCOG county can use; this page counts it for St. Clair County only. (2) The expansion is about 88 million cubic yards (Pine Tree Acres\u2019 31 years at its FY2025 intake); this page uses 75 million cubic yards, the operator\u2019s estimate.' : '';
+    $('deck-note').textContent = deck; $('deck-note').hidden = !deck;
     $('notcounted').textContent = out.join(' ');
     // Step 2
     $('canada').value = state.canada; $('canada-o').textContent = state.canada + '%';
