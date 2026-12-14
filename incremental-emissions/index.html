@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Incremental Emissions</title>
+<meta name="description" content="Extra truck miles and CO2 when Arbor Hills closes, beside the methane the proposed landfill north of Six Mile Road would release, year by year, with every assumption visible and changeable. A working tool for the Washtenaw County Materials Management Planning Committee.">
+<style>
+/* Tokens follow the Arbor Hills Monitor site (repos/arbor-hills-monitor/site/style.css):
+   Georgia body text, system sans for labels and numbers, white page, #0a5b8c links, #c77700 data-quality amber. */
+:root {
+  color-scheme: light dark;
+  --fg: #1a1a1a; --bg: #ffffff; --muted: #555555; --link: #0a5b8c; --border: #dddddd;
+  --panel: #ffffff; --soft: #f5f7f9; --accent: #0a5b8c; --accent-soft: rgba(10, 91, 140, 0.07);
+  --warn: #a85f00; --warn-soft: rgba(199, 119, 0, 0.08); --full: #8a3b12; --full-soft: rgba(176, 65, 46, 0.10);
+  --line-space: #0a5b8c; --line-need: #b0412e; --grid: #ebebeb;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fg: #e8e8e8; --bg: #14171a; --muted: #a8a8a8; --link: #7fc2e8; --border: #333333;
+    --panel: #1a1e22; --soft: #1d2226; --accent: #7fc2e8; --accent-soft: rgba(127, 194, 232, 0.10);
+    --warn: #e0a030; --warn-soft: rgba(224, 160, 48, 0.10); --full: #f09a80; --full-soft: rgba(239, 138, 117, 0.12);
+    --line-space: #7fc2e8; --line-need: #ef8a75; --grid: #2a2f34;
+  }
+}
+:root[data-theme="dark"] {
+  --fg: #e8e8e8; --bg: #14171a; --muted: #a8a8a8; --link: #7fc2e8; --border: #333333;
+  --panel: #1a1e22; --soft: #1d2226; --accent: #7fc2e8; --accent-soft: rgba(127, 194, 232, 0.10);
+  --warn: #e0a030; --warn-soft: rgba(224, 160, 48, 0.10); --full: #f09a80; --full-soft: rgba(239, 138, 117, 0.12);
+  --line-space: #7fc2e8; --line-need: #ef8a75; --grid: #2a2f34;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 17px; line-height: 1.6; }
+a { color: var(--link); }
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 1.75rem; margin: 0 0 .5rem; font-weight: 700; }
+.eyebrow { font-family: var(--sans); text-transform: uppercase; letter-spacing: .05em; font-size: .74rem; color: var(--muted); margin: 0 0 .4rem; }
+.lede { color: var(--fg); margin: 0 0 .4rem; }
+.datayear { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin: 0 0 1.4rem; }
+.draft { font-family: var(--sans); background: var(--warn-soft); border-left: 4px solid var(--warn); padding: .6rem .9rem; font-size: .86rem; margin: 0 0 1.6rem; }
+.hint { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin: .25rem 0 0; line-height: 1.45; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui, .ctl, .tiles, table, .dl, .seg { font-family: var(--sans); }
+.ctl { margin: 0 0 1.2rem; }
+.ctl > label, .ctl > .lab { display: flex; justify-content: space-between; gap: .5rem; font-size: .92rem; font-weight: 600; }
+.ctl output { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; margin: .45rem 0 0; accent-color: var(--accent); min-height: 28px; }
+.marks { position: relative; height: 2.6rem; margin: .1rem 9px 0; font-size: .72rem; color: var(--muted); }
+.marks .mark { position: absolute; top: 0; transform: translateX(-50%); text-align: center; line-height: 1.15; white-space: nowrap; }
+.marks .mark:first-child { transform: translateX(-9px); text-align: left; }
+.marks .mark.end { transform: translateX(calc(-100% + 9px)); text-align: right; }
+.marks .mark i { display: block; width: 1px; height: 6px; background: var(--muted); margin: 0 auto .15rem; }
+.marks .mark:first-child i { margin-left: 8px; }
+.marks .mark.end i { margin-right: 8px; margin-left: auto; }
+.ctl > label.check, .check { display: flex; justify-content: flex-start; gap: .5rem; align-items: center; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.presets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 0; }
+.presets button { font-size: .85rem; padding: .4rem .75rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; min-height: 36px; }
+.presets button:hover { border-color: var(--accent); }
+.presets button:disabled { opacity: .45; cursor: not-allowed; border-style: dashed; }
+.presets button.on { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 0 0 .7rem; }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+.tile { border: 1px solid var(--border); border-radius: 6px; padding: .7rem .85rem; background: var(--panel); }
+.tile .k { font-size: .8rem; color: var(--muted); line-height: 1.35; }
+.tile .v { font-family: var(--serif); font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; margin: .2rem 0; }
+.tile .d { font-size: .78rem; font-weight: 700; color: var(--muted); }
+.tile .d.worse { color: var(--warn); }
+.tile .d.better { color: var(--accent); }
+.readout { margin: .8rem 0; padding: .6rem .9rem; border-left: 4px solid var(--link); background: var(--accent-soft); }
+.chartbox { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; padding: .7rem .8rem; background: var(--panel); }
+svg { display: block; width: 100%; height: auto; }
+.legend { font-family: var(--sans); display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .78rem; color: var(--muted); margin: .4rem 0 0; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: .35rem; }
+.tip { position: absolute; pointer-events: none; font-family: var(--sans); font-size: .78rem; line-height: 1.4; background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: .4rem .55rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); width: 200px; z-index: 2; }
+table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+th, td { text-align: left; padding: .38rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+thead th { font-weight: 600; color: var(--muted); font-size: .76rem; border-bottom: 1px solid var(--fg); }
+tbody th { font-weight: 600; }
+tr.out th, tr.out td { color: var(--muted); font-weight: 400; font-style: italic; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 3px; padding: 0 .3rem; white-space: nowrap; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dl button { cursor: pointer; border-radius: 6px; padding: .55rem .9rem; font-size: .9rem; font-weight: 600; min-height: 40px; }
+.dl .primary { background: var(--accent); color: var(--bg); border: 1px solid var(--accent); }
+.dl .secondary { background: var(--bg); color: var(--accent); border: 1px solid var(--accent); }
+details.how { margin: 2rem 0 0; border-top: 1px solid var(--border); padding-top: 1rem; }
+details.how summary, details summary { cursor: pointer; font-weight: 700; }
+details.how ul { padding-left: 1.2rem; margin: .6rem 0 0; }
+details.how li { margin: 0 0 .6rem; font-size: .93rem; }
+figure.map { margin: .8rem 0 0; }
+figure.map img { display: block; width: 100%; height: auto; border-radius: 4px; }
+figure.map figcaption { font-family: var(--sans); font-size: .78rem; color: var(--muted); margin: .5rem 0 0; }
+footer { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.cdnote { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin: .6rem 0 0; padding: .5rem .7rem; border-left: 3px solid var(--border); background: var(--soft); }
+.cdnote p { margin: 0; } .cdnote .cdhead { color: var(--fg); }
+.cdnote ul { margin: .3rem 0 .3rem 1.1rem; padding: 0; } .cdnote li { margin: 0 0 .15rem; }
+#printout { display: none; }
+.titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; }
+.titlerow h1 { margin-right: auto; }
+.btn-save { font-family: var(--sans); font-size: .85rem; font-weight: 600; padding: .45rem .9rem; border-radius: 999px; cursor: pointer; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); white-space: nowrap; margin-top: .3rem; min-height: 36px; }
+@media print {
+  body { background: #fff; color: #000; }
+  .wrap { display: none !important; }
+  #printout { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 10.5pt; line-height: 1.4; color: #000; }
+  #printout h1 { font-size: 16pt; margin: 0 0 .2em; }
+  #printout h2 { font-size: 12pt; margin: 1em 0 .3em; break-after: avoid; }
+  #printout table { width: 100%; border-collapse: collapse; font-size: 8.5pt; font-family: inherit; }
+  #printout td, #printout th { border: 1px solid #999; padding: 2px 5px; text-align: left; vertical-align: top; color: #000; }
+  #printout tr { break-inside: avoid; }
+  #printout li { margin: .15em 0; break-inside: avoid; }
+  #printout .meta { color: #333; font-size: 9pt; }
+}
+
+.wrap { max-width: 780px; margin: 0 auto; padding: 2.2rem 16px 4rem; }
+.pinned-note { display: none; }
+.tiles { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } }
+/* Tablet and wider (11/10, Trisha): pin the three answer boxes in a column at the right so changes show while scrolling. Phones keep them in step 3. */
+@media screen and (min-width: 1000px) {
+  .wrap { max-width: 1080px; padding-right: 286px; }
+  .tiles { position: fixed; top: 1.2rem; width: 240px; right: max(16px, calc((100vw - 1080px) / 2 + 16px)); grid-template-columns: 1fr; z-index: 5; margin: 0; }
+  .tile { box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .pinned-note { display: block; color: var(--muted); font-size: .9rem; font-family: var(--sans); margin: 0 0 .7rem; }
+}
+.step { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0 1rem; padding: 1.6rem 0 1.4rem; border-top: 1px solid var(--border); }
+.step > * { min-width: 0; }
+.step .n { font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; padding-top: .1rem; }
+.step h2 { font-size: 1.3rem; margin: 0 0 .25rem; }
+.step .sub { margin: 0 0 1rem; color: var(--muted); font-size: .98rem; }
+@media (max-width: 600px) { .step { grid-template-columns: 1fr; } .step .n { font-size: 1.6rem; margin-bottom: .2rem; } }
+.starts { display: grid; grid-template-columns: repeat(2, 1fr); gap: .55rem; margin: 0 0 1rem; font-family: var(--sans); }
+@media (max-width: 480px) { .starts { grid-template-columns: 1fr; } }
+.starts label { display: block; border: 1px solid var(--border); border-radius: 6px; padding: .65rem .8rem .6rem 2.2rem; position: relative; cursor: pointer; background: var(--panel); }
+.starts label:hover { border-color: var(--accent); }
+.starts input { position: absolute; left: .8rem; top: .85rem; width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.starts .t { font-weight: 700; font-size: .95rem; display: block; }
+.starts .m { font-size: .8rem; color: var(--muted); display: block; line-height: 1.4; }
+.starts label.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.listhead { font-family: var(--sans); font-size: .9rem; font-weight: 700; margin: 0 0 .35rem; }
+.notcounted { font-family: var(--sans); font-size: .8rem; color: var(--muted); margin: .45rem 0 0; }
+.ramp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; align-items: center; margin: .4rem 0 0; padding: .7rem .8rem; background: var(--soft); border-radius: 6px; }
+@media (max-width: 600px) { .ramp { grid-template-columns: 1fr; } }
+.ramp p { font-family: var(--sans); font-size: .82rem; margin: 0 0 .4rem; line-height: 1.45; }
+.ramp p:last-child { margin: 0; }
+.semnote { font-family: var(--sans); font-size: .84rem; margin: 0 0 .6rem; padding: .5rem .7rem; border-left: 4px solid var(--warn); background: var(--warn-soft); }
+.ctl select { width: 100%; max-width: 14rem; font: inherit; font-size: .92rem; padding: .35rem .4rem; margin-top: .35rem; background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; min-height: 36px; }
+.per100 { font-family: var(--sans); font-size: .85rem; margin: .5rem 0 0; padding: .5rem .7rem; border-left: 3px solid var(--border); }
+.summary33 { font-family: var(--sans); font-size: .92rem; margin: 0 0 .8rem; }
+.dl { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; }
+.st-full { color: var(--full); font-weight: 600; }
+.st-open { color: var(--fg); }
+
+.decide { padding-left: 1.2rem; margin: .4rem 0 0; font-family: var(--sans); font-size: .9rem; }
+.decide li { margin: 0 0 .7rem; line-height: 1.5; }
+.decide .now { display: block; color: var(--accent); font-weight: 600; margin-top: .15rem; }
+.semnote b, .semnote i { font-family: inherit; }
+.semnote { font-size: .95rem; line-height: 1.55; padding: .7rem .9rem; }
+.listhead { font-size: 1rem; }
+.ctl select { max-width: 100%; }
+.marks { height: 1.4rem; }
+h3 { margin: 0 0 .35rem; }
+.tile .v { font-size: 1.6rem; }
+@media screen and (min-width: 1000px) { .tiles { top: .8rem; } }
+#printout ol li { margin: .3em 0; }
+</style>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e2f695d2d7d14823ae0e87745a56a750"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+<div class="wrap">
+<!-- signup:start -->
+<div class="signup-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:.9rem;line-height:1.5;padding:.55rem .9rem;border-radius:8px;margin:0 0 1rem;background:rgba(240,147,43,.14)"><span>Help keep Arbor Hills in public view</span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfBp8PxLcqdpm-9vZY4bY53vnHmNv5IqbX7roqS7pF-Nx5eCg/viewform?usp=pp_url&amp;entry.457905814=policy%3Aincremental-emissions%2F" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:.3rem;min-height:44px;padding:0 1rem;border-radius:8px;background:#f0932b;color:#1a1a1a;font-weight:700;text-decoration:none;white-space:nowrap">Volunteer or get updates <span aria-hidden="true">&rarr;</span></a></div>
+<!-- signup:end -->
+<p class="monitor-link" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:.9rem;margin:0 0 .8rem"><a href="https://arborhillsmonitor.org/">Arbor Hills Monitor &rarr;</a></p>
+<p style="font-size:.9rem;margin:0 0 1.2rem;"><a href="../materials.html">&larr; Policy Materials</a> &middot; <a href="../capacity/">Landfill Space Left</a></p>
+
+<p class="eyebrow">Materials Management Planning Committee: working tool</p>
+<div class="titlerow"><h1>Incremental emissions: trucking after Arbor Hills closes, beside the proposed landfill's methane</h1>
+<button type="button" class="btn-save" id="print" title="Opens the print window; choose &quot;Save as PDF&quot;">Save results and assumptions to PDF</button></div>
+<p class="lede">If Arbor Hills closes and the proposed landfill north of Six Mile Road is not built, trash travels farther. If it is built, its waste makes methane here instead of somewhere else. This page puts the two side by side, year by year, with every assumption on the page and changeable.</p>
+<p class="datayear">Data: EGLE Waste Data System FY2026 landfill reports (posted December 1, 2026; raw, revisable); EGLE Report of Solid Waste Landfilled in Michigan FY2025; GFL's permit application for the proposed landfill; EGLE AQD's LandGEM model for Arbor Hills; 40 CFR 98 Subpart HH; EPA AP-42 section 2.4; EPA Emission Factors Hub 2025; OSRM road routing; Census 2020 population centers.</p>
+<p class="draft"><b>Internal review draft.</b> This page has not been through the project's refutation gate. Every number is a modeled estimate built from the public records named in the sources, not a measurement. Numbers may change before publication. Do not quote without checking the sources.</p>
+
+<section class="step" aria-labelledby="h1s">
+  <div class="n" aria-hidden="true">1</div>
+  <div>
+    <h2 id="h1s">The proposed landfill</h2>
+    <p class="sub">How big it is, when it opens, and whose waste fills it.</p>
+    <div class="ctl">
+      <label for="size">Landfill size</label>
+      <select id="size">
+        <option value="gfl_filed">GFL filed design: 20.6 million cubic yards</option>
+        <option value="A1">A.1 How big it could get, Six Mile Road stays, filed-design height: 47.2 million CY</option>
+        <option value="A2">A.2 How big it could get, Six Mile Road stays, tallest mound: 50.1 million CY</option>
+        <option value="B1">B.1 How big it could get, Six Mile Road closed, filed-design height: 63.4 million CY</option>
+        <option value="B2">B.2 How big it could get, Six Mile Road closed, tallest mound: 79.3 million CY</option>
+        <option value="wash10">Sized for 10 years of Washtenaw County's own waste: 4.5 million tons</option>
+        <option value="wash20">Sized for 20 years of Washtenaw County's own waste: 9.0 million tons</option>
+      </select>
+      <p class="hint" id="size-hint"></p>
+    </div>
+    <div class="ctl">
+      <label for="open">Opening year</label>
+      <select id="open"><option value="2029">2029</option><option value="2030" selected>2030 (the July 8, 2026 MMPC deck's assumption)</option><option value="2031">2031</option><option value="2032">2032</option></select>
+      <p class="hint">Shifts the calendar. It changes how much gas falls inside the planning horizon, not the lifetime total.</p>
+    </div>
+    <div class="ctl ui">
+      <div class="lab">Whose waste fills it</div>
+      <div class="starts" id="waste" role="radiogroup" aria-label="Whose waste fills it">
+        <label class="on"><input type="radio" name="waste" value="ah" checked><span class="t">All of Arbor Hills' current customers</span><span class="m">1,938,469 tons a year, FY2026 (EGLE WDS). About 3.75% was Canadian and most of the rest came from Wayne and Oakland counties. This is throughput, not Washtenaw's need.</span></label>
+        <label><input type="radio" name="waste" value="wash"><span class="t">Washtenaw County's own waste only</span><span class="m">450,142 tons a year, all types (EGLE FY2025 Table 13). The county's planning test counts only the waste the county generates.</span></label>
+      </div>
+      <div class="ctl">
+        <label for="growth">Intake growth each year</label>
+        <select id="growth"><option value="-0.02">-2% a year (diversion goals)</option><option value="0" selected>0% (flat)</option><option value="0.02">+2% a year</option></select>
+      </div>
+      <div class="ctl">
+        <label for="tcy">Tons per cubic yard of airspace, paired with the share that is household and commercial waste (MSW)</label>
+        <select id="tcy">
+          <option value="1.01">1.01 tons per CY, 37% MSW (Arbor Hills FY2024)</option>
+          <option value="1.31" selected>1.31 tons per CY, 46.3% MSW (Arbor Hills FY2023 to FY2026 median; 2020 to 2026 average MSW share)</option>
+          <option value="1.66">1.66 tons per CY, 39% MSW (Arbor Hills FY2025)</option>
+        </select>
+        <p class="hint">Soil drives both numbers: a year with more soil packs more tons into each cubic yard and has a smaller MSW share. Only MSW makes gas in EGLE's model, so the two are varied together. For the Washtenaw-sized cases the size is set in tons, so this changes only the MSW share.</p>
+      </div>
+      <p class="hint" id="fill-hint"></p>
+    </div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h2s">
+  <div class="n" aria-hidden="true">2</div>
+  <div>
+    <h2 id="h2s">Its gas</h2>
+    <p class="sub">How much methane the waste makes, how much is captured, and how it is counted.</p>
+    <div class="ctl">
+      <label for="basis">Gas model</label>
+      <select id="basis">
+        <option value="egle" selected>EGLE's LandGEM for Arbor Hills: only MSW makes gas; k 0.04 per year, Lo 100 m3 per Mg</option>
+        <option value="ghgrp120">GFL's federal (GHGRP) model, low end: EGLE model x 1.20</option>
+        <option value="ghgrp137">GFL's federal (GHGRP) model, high end: EGLE model x 1.37</option>
+        <option value="hh1mod">40 CFR 98 Equation HH-1, modified bulk MSW: MSW DOC 0.27 with k 0.0655; C&amp;D DOC 0.08 with k 0.03</option>
+        <option value="hh1bulk">Bound only: HH-1 bulk waste on all tons (DOC 0.17, k 0.067), beyond GFL's own filings</option>
+        <option value="ap42all">Bound only: AP-42 defaults on all tons, soil counted as gas-making, beyond GFL's own filings</option>
+      </select>
+      <p class="hint">EGLE's model is the one tied to Arbor Hills' own gas collection records (GFL's October 2021 gas system design plan, supplied by EGLE AQD staff). GFL's federal greenhouse-gas reports for Arbor Hills model 1.20 to 1.37 times as much gas as that LandGEM in the same years, 2010 to 2023. The HH-1 option gives C&amp;D some gas potential and MSW a higher one. The two bounds go beyond anything in GFL's own filings.</p>
+      <p class="hint" id="basis-warn" style="display:none"></p>
+    </div>
+    <div class="ctl">
+      <label for="capture">Share of the methane that is captured <output id="capture-o"></output></label>
+      <input type="range" id="capture" min="60" max="95" step="0.01" value="75">
+      <div class="marks" aria-hidden="true" id="capture-marks"></div>
+      <div class="presets" id="capture-presets"></div>
+      <p class="hint">75% is the AP-42 (1998) average. The August 2024 AP-42 dropped that figure and points to 40 CFR 98 Table HH-3: 0% with no collection, 50% under daily cover, 65% under intermediate cover, 85% under final cover. 69.84% is GFL's own 2025 HH-3 area-weighted figure for Arbor Hills; 80.87% is the collection efficiency GFL filed in its 2023 federal report. No GFL claim of 85% was found in the project's files. The same share applies while filling and after closure.</p>
+    </div>
+    <div class="ctl ui">
+      <div class="lab">Methane oxidized in the cover (of what is not captured)</div>
+      <div class="presets" id="ox-presets"><button type="button" data-v="0.1" class="on">10% (EPA default, 40 CFR 98 Table HH-4)</button><button type="button" data-v="0.25">25% (what GFL's federal filings for Arbor Hills imply)</button></div>
+      <p class="hint">Table HH-4 allows 25% only where more than half the waste area has intermediate or final cover and a measured flux of 10 to 70 g/m2/day. A new cell in its first filling years would most likely qualify only for 10%.</p>
+    </div>
+    <div class="ctl">
+      <label for="gccs">When gas collection stops</label>
+      <select id="gccs">
+        <option value="never" selected>Never: collection runs as long as gas is made</option>
+        <option value="nsps">Federal removal test: closed, 15 or more years of operation, and NMOC under 34 Mg a year (40 CFR 60.762)</option>
+        <option value="post30">30 years after the last waste (the post-closure care period)</option>
+      </select>
+      <p class="hint" id="gccs-hint"></p>
+    </div>
+    <div class="ctl ui">
+      <div class="lab">Warming horizon for methane (GWP)</div>
+      <div class="presets" id="gwp-presets"><button type="button" data-v="28" class="on">100-year: 28 (IPCC AR5; 40 CFR 98 Table A-1)</button><button type="button" data-v="84">20-year: 84 (IPCC AR5)</button></div>
+      <p class="hint">An accounting choice. It scales the methane side only; truck CO2 is unchanged. Methane's warming is front-loaded, so a 2030s to 2040s climate-target lens points to the 20-year figure. IPCC AR6 gives 27.0 (non-fossil) and 29.8 (fossil) at 100 years.</p>
+    </div>
+    <div class="ctl">
+      <label for="nmoc">NMOC in the landfill gas (toxics proxy)</label>
+      <select id="nmoc"><option value="403" selected>403 ppmv as hexane (GFL's own 2025 NMOC report for Arbor Hills)</option><option value="550">550 ppmv (AP-42, MSW-only landfills, 1992 and later)</option><option value="2400">2,400 ppmv (AP-42, co-disposal)</option></select>
+      <p class="hint">Affects only the NMOC column and the federal removal test year, not CO2e. Collected NMOC is 98% destroyed (40 CFR 60 Subpart XXX). Destruction efficiency for captured methane is 99% (40 CFR 98 Table HH-1); the 1% slip is counted as emitted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h3s">
+  <div class="n" aria-hidden="true">3</div>
+  <div>
+    <h2 id="h3s">The trucking</h2>
+    <p class="sub">Which landfills close when, how re-routed waste is placed, and how the trucks are counted.</p>
+    <div class="ctl ui">
+      <div class="lab">Closure scenario (which landfill fills when)</div>
+      <div class="presets" id="scen-presets">
+        <button type="button" data-v="S1" class="on">S1 Deck rules</button>
+        <button type="button" data-v="S2">S2 Project need</button>
+        <button type="button" data-v="S3">S3 Own rate, no cascade</button>
+      </div>
+      <p class="hint" id="scen-hint"></p>
+    </div>
+    <div class="ctl ui">
+      <div class="lab">How all of Arbor Hills' re-routed tons are placed (Q1)</div>
+      <div class="starts" id="variant" role="radiogroup" aria-label="Q1 routing variant">
+        <label class="on"><input type="radio" name="variant" value="q1add" checked><span class="t">Nearest open landfill, added hauls only</span><span class="m">Each county's tons go to its nearest open landfill; only origins whose haul gets longer are counted. The low end of the range.</span></label>
+        <label><input type="radio" name="variant" value="q1prop"><span class="t">Capacity-proportional</span><span class="m">Re-routed tons are spread over every open landfill in proportion to its remaining space, which sends a large share to Calhoun and Genesee counties. The high end of the range, an upper bound.</span></label>
+        <label><input type="radio" name="variant" value="q1net"><span class="t">Nearest open landfill, net</span><span class="m">Same as added hauls only, but origins whose nearest open landfill is closer than Arbor Hills count as savings. The net is negative: a placement artifact, not a saving (see How this works).</span></label>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="payload">Transfer trailer payload <output id="payload-o"></output></label>
+      <input type="range" id="payload" min="18" max="23" step="0.5" value="21.5">
+      <div class="marks" aria-hidden="true"><span class="mark" style="left:0%"><i></i>18 t</span><span class="mark" style="left:70%"><i></i>21.5 t</span><span class="mark end" style="left:100%"><i></i>23 t</span></div>
+    </div>
+    <div class="ctl">
+      <label for="mpg">Truck fuel economy <output id="mpg-o"></output></label>
+      <input type="range" id="mpg" min="5" max="6" step="0.1" value="5.5">
+      <div class="marks" aria-hidden="true"><span class="mark" style="left:0%"><i></i>5 mpg</span><span class="mark" style="left:50%"><i></i>5.5 mpg</span><span class="mark end" style="left:100%"><i></i>6 mpg</span></div>
+      <p class="hint" id="factor-hint"></p>
+    </div>
+    <div class="ctl ui">
+      <div class="lab">Planning horizon</div>
+      <div class="presets" id="hz-presets"><button type="button" data-v="2041" class="on">FY2027 to FY2041 (the 15-year agreement term)</button><button type="button" data-v="2039">Through FY2039 (the committee's)</button><button type="button" data-v="2050">Through FY2050</button><button type="button" data-v="life">Lifetime of the waste</button></div>
+      <label class="check" style="margin-top:.6rem"><input type="checkbox" id="carry"> After FY2039, repeat the FY2039 trucking each year (the routing results end at FY2039)</label>
+      <p class="hint" id="hz-hint"></p>
+    </div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h4s">
+  <div class="n" aria-hidden="true">4</div>
+  <div>
+    <h2 id="h4s">Read the answer</h2>
+    <p class="sub" id="answer-sub"></p>
+    <div class="semnote" id="frame"><b>Read this first.</b> Truck miles are incremental: a ton hauled farther burns more diesel. Landfill methane is not incremental the same way: a ton of garbage makes about the same gas wherever it is buried. The landfill column below is therefore <i>where</i> the gas comes out, not <i>whether</i> it comes out. The incremental climate effect of not building the proposed landfill is the trucking, plus or minus any difference in gas capture and collection duration between this site and the landfills that would take the waste instead. This page does not estimate that difference and does not compare any landfill's capture with another's.</div>
+    <p class="pinned-note">The four boxes at the right update as settings change.</p>
+    <div class="tiles">
+      <div class="tile"><div class="k" id="k-lf">Proposed landfill's methane, as CO2e</div><div class="v" id="v-lf"></div><div class="d" id="d-lf"></div></div>
+      <div class="tile"><div class="k" id="k-q2">Extra trucking CO2, Washtenaw's own waste<br>(Arbor Hills and Woodland Meadows closures)</div><div class="v" id="v-q2"></div><div class="d" id="d-q2"></div></div>
+      <div class="tile"><div class="k" id="k-q1">Extra trucking CO2, all Arbor Hills intake</div><div class="v" id="v-q1"></div><div class="d" id="d-q1"></div></div>
+      <div class="tile"><div class="k">Per ton: a Washtenaw ton re-routed at Arbor Hills' closure</div><div class="v" id="v-pt"></div><div class="d" id="d-pt"></div></div>
+    </div>
+    <p class="readout" id="readout"></p>
+    <div class="chartbox">
+      <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Emissions by year: proposed landfill methane as CO2e, and extra trucking CO2"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <div class="legend"><span><i style="border-color:var(--line-need)"></i>Proposed landfill: methane emitted, as CO2e</span><span><i style="border-color:var(--line-space)"></i>Extra trucking, Washtenaw's own waste (Arbor Hills + Woodland Meadows)</span><span><i style="border-color:var(--line-space);border-top-style:dashed"></i>Extra trucking, all Arbor Hills intake (chosen placement)</span></div>
+    </div>
+    <h3 class="listhead" style="margin-top:1.2rem">Per ton, same horizon, same warming horizon</h3>
+    <div class="scroll" id="perton"></div>
+    <p class="hint">Trucking CO2 is fossil and counted in full. Landfill methane is counted at the chosen GWP. Landfill CO2 (from decomposition and from burning captured gas) is biogenic: it is reported in step 6 but not counted, following EPA's greenhouse gas reporting. The landfill per-ton figures are for a ton buried anywhere with this gas model, capture and collection; they are not a property of this site alone.</p>
+    <h3 class="listhead" style="margin-top:1.2rem">Year by year</h3>
+    <div class="scroll" id="cmp"></div>
+    <p class="hint" id="cmp-hint"></p>
+    <div class="dl" style="margin-top:.8rem">
+      <button type="button" class="primary" id="dl-cmp">Download the year-by-year comparison (CSV)</button>
+      <button type="button" class="secondary" id="dl-lf">Download the landfill's gas, every year (CSV)</button>
+      <button type="button" class="secondary" id="dl-truck">Download the routing rows for this scenario (CSV)</button>
+    </div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h5s">
+  <div class="n" aria-hidden="true">5</div>
+  <div>
+    <h2 id="h5s">Where the truck miles come from</h2>
+    <p class="sub">Washtenaw's tons by municipality as each destination closes, and all of Arbor Hills' tons by origin.</p>
+    <div class="ctl">
+      <label for="yr">Fiscal year to show</label>
+      <select id="yr"></select>
+      <p class="hint" id="yr-hint"></p>
+    </div>
+    <h3 class="listhead">Washtenaw County's own waste, by municipality and closure event (Q2)</h3>
+    <p class="hint">Each municipality supplies its 2020 population share of the county's tons; each destination receives its FY2026 Washtenaw tons; the split is the minimum-cost (nearest) assignment that satisfies both. A re-routed ton carries the destination that closed. Small events (Vienna Junction, Eagle Valley, Pine Tree Acres and others) often move tons to a nearer landfill and show negative miles.</p>
+    <div class="scroll" id="q2tab"></div>
+    <h3 class="listhead" style="margin-top:1.2rem">All of Arbor Hills' intake, by origin (Q1)</h3>
+    <p class="hint">Origins are placed at the Census 2020 county center of population (Canada at the Ambassador Bridge plaza; Ohio at the I-75 state line). Miles are OSRM road miles, one way. Truck miles are round trip at the chosen payload. For Wayne County, 55% of Arbor Hills' tons, the county center sits nearer three other landfills than Arbor Hills, which is why the nearest-open net is negative; the waste that reaches Arbor Hills more likely comes from western Wayne, which county-level data cannot show.</p>
+    <div class="scroll" id="q1tab"></div>
+    <h3 class="listhead" style="margin-top:1.2rem">Closure sequence in this scenario</h3>
+    <div class="scroll" id="closetab"></div>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h6s">
+  <div class="n" aria-hidden="true">6</div>
+  <div>
+    <h2 id="h6s">The proposed landfill, year by year</h2>
+    <p class="sub" id="lf-sub"></p>
+    <div class="scroll" id="lftab"></div>
+    <p class="hint">Metric tonnes. Tons placed are US short tons. Biogenic CO2 is the CO2 made when captured methane is burned in flares, engines or the gas plant, plus the CO2 already in the gas (about 5.5 t per t of captured methane); reported, not counted.</p>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="h7s">
+  <div class="n" aria-hidden="true">7</div>
+  <div>
+    <h2 id="h7s">What the committee has to decide</h2>
+    <p class="sub">Eleven assumptions behind every number on this page, with the setting now chosen.</p>
+    <ol class="decide" id="decide"></ol>
+    <h3 class="listhead" style="margin-top:1.4rem">Big levers</h3>
+    <p class="hint">Lifetime kg CO2e per ton buried, moving one lever at a time from the settings now chosen. Ranked by the size of the swing.</p>
+    <div class="scroll" id="levers"></div>
+    <p class="hint">Capacity is not a per-ton lever, but it multiplies totals: lifetime CO2e scales with tons, so the largest footprint is about 3.85 times the filed design. Inside the 2030 to 2039 window the levers that matter are the opening year, the gas model (HH-1's faster decay front-loads gas) and the intake rate; the window total is the same for every size, because each one fills at the same rate for its first years.</p>
+  </div>
+</section>
+
+<details class="how" id="how">
+  <summary>How this works</summary>
+  <ul>
+    <li><b>Data.</b> Tons by origin and destination: EGLE Waste Data System FY2026 annual landfill reports (posted December 1, 2026; raw and revisable), held flat every year. Remaining airspace: the same reports. Washtenaw's own rate: EGLE FY2025 Report of Solid Waste Landfilled in Michigan, Table 13. Road miles: OSRM, origin population center (Census 2020) to landfill, one way. Proposed landfill size: GFL's permit application (JPA HQA-WX1H-7R9J4 Additional Information) and the November 17, 2026 MMPC footprint handout. Gas model: the LandGEM workbook EGLE AQD staff supplied for Arbor Hills (GFL's October 2021 gas system design plan). Waste mix: GFL's November 2026 response to EGLE, Table 2.</li>
+    <li><b>Closure scenarios.</b> <b>S1 Deck rules:</b> the July 8, 2026 MMPC deck's closure engine run without forcing Arbor Hills closed: a landfill closes at the start of the first year it cannot take a full year's load, and displaced waste goes to the open landfill nearest Ann Arbor with room. Arbor Hills closes FY2030 and Woodland Meadows FY2034. After about FY2036 this engine moves very large loads in single steps; treat later S1 years as the deck's mechanics, not a forecast. <b>S2 Project need:</b> each landfill fills at its Michigan-origin intake (Canadian and other-state waste drops out at closure and is never re-homed); displaced Michigan waste is shared among open landfills in proportion to their intake. Arbor Hills FY2031, Woodland Meadows FY2038. <b>S3 Own rate:</b> each landfill fills at its full FY2026 intake with no cascade; the latest dates. Arbor Hills FY2031; Woodland Meadows after FY2039. In S2 and S3 Arbor Hills stays open for part of FY2031, so FY2032 is its first full closed year.</li>
+    <li><b>Q1: all of Arbor Hills' tons.</b> Every origin's FY2026 tons at Arbor Hills are re-routed when it closes. <b>Nearest open, net:</b> each origin's tons go to the nearest open landfill (by road miles from that origin, re-evaluated each year as more landfills close); the incremental miles are the new one-way miles minus today's. Because county population centers put most of Arbor Hills' tons where a closer landfill already exists (Wayne County's center is 6 to 8 miles nearer Riverview, Woodland Meadows and Sauk Trail Hills), the net is negative. That is a placement artifact and evidence that today's routing follows contracts, ownership and tip fees rather than distance; it is not evidence that closure saves miles. <b>Added hauls only:</b> the same placement, counting only the origins whose haul gets longer. <b>Capacity-proportional:</b> re-routed tons are split across every open landfill in proportion to its remaining airspace, which sends a large share far away; an upper bound, not an expected value. Read Q1 as a range between added-only and capacity-proportional. The nearest-open rule ignores receiver capacity; closure dates are taken from the scenario as given.</li>
+    <li><b>Q2: Washtenaw's own tons.</b> All Washtenaw-origin waste at the 16 regional landfills (FY2026: 473,368 tons), not only the tons at Arbor Hills. Each destination's Washtenaw tons are split over the 27 municipalities by a minimum-cost assignment (each municipality supplies its 2020 population share; each destination receives its FY2026 Washtenaw tons; cost is road miles). This split reproduces the project's earlier +4.4 miles per ton for the Arbor Hills tons (+4.45 here). Tons move to the nearest open landfill when their destination closes and move again when that one closes. Woodland Meadows takes 84% of the county's household and commercial trash, so its closure is the event that matters for the county's own trucking. A population-only split (a floor, not a forecast) is in the analysis files but not on this page.</li>
+    <li><b>Truck CO2.</b> Incremental one-way ton-miles x 10.21 kg CO2 per gallon of diesel x 2 (the empty return is counted at the same fuel economy) / (mpg x payload). At 21.5 tons and 5.5 mpg that is 0.1727 kg CO2 per ton per extra mile; the EPA Emission Factors Hub's fleet-average heavy truck figure is 0.186 kg per short ton-mile. Truck miles are round trip. Not included: transfer stations, out-of-route driving, truck NOx and soot.</li>
+    <li><b>Gas model.</b> First-order decay (LandGEM), the convention of EGLE's Arbor Hills workbook, which this page reproduces to within 0.05%. Waste is placed from the opening year at the chosen intake until the landfill is full (the last year is partial). Only the MSW share makes gas in EGLE's model (k 0.04 per year, Lo 100 m3 per Mg, 50% methane). GFL's federal (GHGRP) reports model 1.20 to 1.37 times the EGLE LandGEM for Arbor Hills in 2010 to 2023; those multipliers are offered as the sourced alternative. 40 CFR 98 Equation HH-1 (modified bulk MSW) is a different method with faster decay; the two bounds exceed GFL's own filings. The methane in landfill gas is 50% by volume (Arbor Hills measures 46 to 52%).</li>
+    <li><b>Emissions.</b> Emitted methane = generated x (1 - capture) x (1 - oxidation) + captured x (1 - 0.99). CO2e = emitted methane x GWP (28 or 84). NMOC = the gas's NMOC at the chosen ppmv, with 98% of the collected share destroyed; no cover oxidation is applied to NMOC, matching GFL's own method. Collection either runs as long as gas is made, stops when the federal removal test is met (closed, 15 or more years since opening, and NMOC under 34 Mg a year), or stops 30 years after the last waste. After shut-off, capture is zero.</li>
+    <li><b>Per ton.</b> The in-window figure is the CO2e emitted inside the horizon divided by the tons placed inside it; most of a ton's gas comes out after FY2039 because generation peaks in the 2040s. The lifetime figure is all emitted CO2e divided by all tons. Breakeven miles = lifetime kg CO2e per ton / kg CO2 per ton per extra mile: the extra one-way distance a ton would have to travel for its trucking to equal its methane.</li>
+    <li><b>Horizons.</b> The routing results run FY2027 to FY2039. For longer horizons the trucking column stops at FY2039 unless the box in step 3 is checked, in which case the FY2039 trucking is repeated each year through the horizon (for the lifetime horizon, through the proposed landfill's last filling year, the years in which it would otherwise be taking the waste). The landfill column always runs through the chosen horizon.</li>
+    <li><b>Not modeled:</b> construction (about 6.9 million CY of excavation, liner, berms, relocating the 30-inch gas line), cover-soil and borrow hauling, leachate trucking and treatment, the existing Arbor Hills landfill's post-closure gas (the same either way unless the two sites share a gas system), gas-to-energy credits and the gas plant's own leakage beyond the 1% slip, biogenic CO2, N2O, H2S and odor, truck NOx and soot, flare NOx, whether new capacity changes how much waste is landfilled at all, moisture corrections, and any difference in gas capture between landfills. Four landfills (Smiths Creek, Matlin Road, Liberty, Peoples) are on FY2025 data rolled forward. Canada and Ohio start at border points, so their miles are understated on both sides of the subtraction. Washtenaw tons at Matlin Road and Liberty (Type III) are not in Q2.</li>
+    <li><b>Sources.</b> EGLE Waste Data System, FY2026 annual landfill reports (wds.egle.state.mi.us; posted December 1, 2026). EGLE, Report of Solid Waste Landfilled in Michigan, FY2025, Tables 4 and 13. GFL Environmental, Joint Permit Application HQA-WX1H-7R9J4, Additional Information (August 3, 2026), pp. 14 to 17 (airspace). Washtenaw County MMPC, July 8, 2026 deck (closure engine, opening-year assumption); September 9, 2026 deck p. 27; November 17, 2026 footprint handout pp. 4 to 7. EGLE AQD staff, "LandGEM Arbor Hills.xlsx" (GFL October 2021 GCCS Design Plan, Appendix A). GFL/CEC response to EGLE, November 5 to 6, 2026: Table 2 (waste mix), Table 4 (MSW tons), Attachment E (403 ppmv NMOC; 69.84% HH-3 collection efficiency). EPA Greenhouse Gas Reporting Program, Subpart HH, facility 1008034 (collection efficiency 80.87% in 2023; HH-8 results). 40 CFR 98 Tables HH-1, HH-3, HH-4 and A-1; 40 CFR 60.762(b)(2)(v) (eCFR). EPA AP-42 Section 2.4, November 1998 (75% average capture; k 0.04, Lo 100) and August 2024 (NMOC 550 and 2,400 ppmv; HH-3 replaces the 75%). EPA GHG Emission Factors Hub 2025 (diesel 10.21 kg CO2 per gallon; heavy truck 0.186 kg per short ton-mile). IPCC AR5 WG1 Table 8.7 (GWP 28 and 84); IPCC AR6 WG1 Table 7.15 (27.0, 29.8, 79.7). OSRM (Open Source Routing Machine) on OpenStreetMap roads. US Census Bureau, 2020 Centers of Population (counties and county subdivisions). 2017 Arbor Hills host community agreement, section 5.05 (intake caps).</li>
+    <li><b>Credit.</b> The companion page, <a href="../capacity/">Landfill Space Left</a>, covers remaining airspace. Both pages are by Arbor Hills Monitor.</li>
+  </ul>
+</details>
+
+<footer>Created by Arbor Hills Monitor. <a href="../materials.html">Policy materials</a>.</footer>
+<footer class="legal-footer" style="max-width:760px;margin:2.5rem auto 1.5rem;padding:1rem 16px 0;border-top:1px solid rgba(128,128,128,.35);font-size:0.82rem;line-height:1.5;opacity:.85">
+<p class="legal-nav" style="margin:0 0 .5rem"><a href="https://arborhillsmonitor.org/terms-of-use/">Terms</a> &middot; <a href="https://arborhillsmonitor.org/privacy-policy/">Privacy</a> &middot; <a href="https://arborhillsmonitor.org/disclaimer/">Disclaimer</a> &middot; <a href="https://arborhillsmonitor.org/corrections/">Corrections</a> &middot; <a href="https://arborhillsmonitor.org/ip-fair-use/">IP &amp; Fair Use</a></p>
+<p class="footer-disclaimer" style="margin:0 0 .5rem">These pages are advocacy and express the author&rsquo;s views. They draw on public regulatory records but do not constitute legal, medical, environmental, or professional advice. Verify all information against the cited primary sources -- including EGLE&rsquo;s own portals -- before relying on it.</p>
+<p style="margin:0">Arbor Hills Monitor, an independent project of Landfill Records Project LLC.</p>
+</footer>
+</div>
+<div id="printout" aria-hidden="true"></div>
+<script id="data">
+// Routing results: haul-miles analysis of 2026-12-02 (OSRM road miles, EGLE WDS FY2026 tons held flat). One-way incremental ton-miles; payload and mpg are applied at run time.
+var ORIGINS = ["Wayne County","Oakland County","Washtenaw County","Canada","Macomb County","Livingston County","Monroe County","Ohio","Ingham County","Kent County","Calhoun County","Lenawee County","Genesee County","Lapeer County","Jackson County","Sanilac County","Oceana County","Saginaw County","Gratiot County","St Clair County","Muskegon County","Eaton County","Bay County"];
+var MUNIS = ["Milan city","Ann Arbor city","Scio township","Northfield township","Salem township","Dexter township","Webster township","Chelsea city","Ann Arbor charter township","Dexter city","Lima township","Sylvan township","Ypsilanti charter township","Superior charter township","Lodi township","Manchester township (balance, excl. village)","Manchester village","Sharon township","Bridgewater township","Augusta charter township","Pittsfield charter township","Ypsilanti city","York charter township","Saline city","Saline township","Freedom township","Lyndon township"];
+var POOL = ["Riverview Land Preserve 100%","Woodland Meadows 100%","Sauk Trail Hills 100%","Pine Tree Acres 100%","Citizens Disposal 100%","Carleton Farms 100%","Granger Wood Street 100%","Granger Grand River 100%","C and C Expanded 100%","McGill Road 100%","Peoples Landfill 100%","Smiths Creek Landfill 100%","Carleton Farms 33%; C and C Expanded 19%; Woodland Meadows 17%; Granger Wood Street 8%; Pine Tree Acres 6%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 2%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 30%; C and C Expanded 18%; Woodland Meadows 16%; Smiths Creek Landfill 8%; Granger Wood Street 7%; Pine Tree Acres 5%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 35%; C and C Expanded 21%; Woodland Meadows 16%; Granger Wood Street 8%; Brent Run 6%; Pine Tree Acres 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 2%; Citizens Disposal 1%","Carleton Farms 32%; C and C Expanded 19%; Woodland Meadows 14%; Smiths Creek Landfill 8%; Granger Wood Street 8%; Brent Run 5%; Pine Tree Acres 4%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%","Carleton Farms 37%; C and C Expanded 23%; Woodland Meadows 13%; Granger Wood Street 9%; Brent Run 6%; Pine Tree Acres 3%; Granger Grand River 3%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 2%; Citizens Disposal 1%","Carleton Farms 34%; C and C Expanded 21%; Woodland Meadows 11%; Smiths Creek Landfill 9%; Granger Wood Street 8%; Brent Run 5%; Pine Tree Acres 3%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%","Carleton Farms 41%; C and C Expanded 26%; Granger Wood Street 10%; Woodland Meadows 9%; Brent Run 6%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 2%; Riverview Land Preserve 2%; Citizens Disposal 1%","Carleton Farms 36%; C and C Expanded 23%; Smiths Creek Landfill 10%; Granger Wood Street 9%; Woodland Meadows 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%; Citizens Disposal 1%","Carleton Farms 43%; C and C Expanded 30%; Granger Wood Street 11%; Brent Run 6%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 2%; Riverview Land Preserve 1%; Citizens Disposal 1%; McGill Road 1%","Carleton Farms 38%; C and C Expanded 26%; Smiths Creek Landfill 12%; Granger Wood Street 10%; Brent Run 5%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%; Citizens Disposal 1%","Venice Park 100%","Carleton Farms 38%; C and C Expanded 34%; Granger Wood Street 12%; Brent Run 7%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 2%; Riverview Land Preserve 1%; McGill Road 1%","Carleton Farms 33%; C and C Expanded 30%; Smiths Creek Landfill 13%; Granger Wood Street 11%; Brent Run 6%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%","C and C Expanded 41%; Carleton Farms 30%; Granger Wood Street 14%; Brent Run 7%; Granger Grand River 4%; Peoples Landfill 2%; Venice Park 2%; McGill Road 1%","C and C Expanded 35%; Carleton Farms 25%; Smiths Creek Landfill 16%; Granger Wood Street 12%; Brent Run 6%; Granger Grand River 3%; Peoples Landfill 1%; Venice Park 1%; McGill Road 1%","C and C Expanded 61%; Granger Wood Street 21%; Brent Run 9%; Granger Grand River 5%; Peoples Landfill 2%; Venice Park 2%","C and C Expanded 48%; Smiths Creek Landfill 22%; Granger Wood Street 16%; Brent Run 7%; Granger Grand River 4%; Peoples Landfill 2%; Venice Park 1%","Brent Run 100%","C and C Expanded 89%; Brent Run 8%; Peoples Landfill 2%","C and C Expanded 63%; Smiths Creek Landfill 29%; Brent Run 6%; Peoples Landfill 2%","C and C Expanded 97%; Peoples Landfill 3%","C and C Expanded 53%; Smiths Creek Landfill 45%; Peoples Landfill 2%","Carleton Farms 34%; C and C Expanded 19%; Woodland Meadows 16%; Pine Tree Acres 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 31%; C and C Expanded 18%; Woodland Meadows 14%; Pine Tree Acres 8%; Smiths Creek Landfill 8%; Granger Wood Street 7%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 35%; C and C Expanded 20%; Woodland Meadows 15%; Pine Tree Acres 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 1%; Peoples Landfill 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 32%; C and C Expanded 18%; Woodland Meadows 13%; Pine Tree Acres 8%; Smiths Creek Landfill 8%; Granger Wood Street 7%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 1%; Peoples Landfill 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 37%; C and C Expanded 21%; Woodland Meadows 13%; Pine Tree Acres 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 33%; C and C Expanded 19%; Woodland Meadows 12%; Smiths Creek Landfill 9%; Pine Tree Acres 8%; Granger Wood Street 7%; Brent Run 5%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Citizens Disposal 72%; Woodland Meadows 28%","Citizens Disposal 72%; Venice Park 28%","Carleton Farms 38%; C and C Expanded 22%; Woodland Meadows 12%; Pine Tree Acres 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%","Carleton Farms 35%; C and C Expanded 20%; Woodland Meadows 11%; Smiths Creek Landfill 9%; Pine Tree Acres 8%; Granger Wood Street 7%; Brent Run 5%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%","Riverview Land Preserve 60%; Woodland Meadows 40%","Sauk Trail Hills 92%; Woodland Meadows 8%","Carleton Farms 40%; C and C Expanded 23%; Woodland Meadows 11%; Pine Tree Acres 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Peoples Landfill 1%; Venice Park 1%","Carleton Farms 36%; C and C Expanded 21%; Smiths Creek Landfill 10%; Woodland Meadows 10%; Pine Tree Acres 8%; Granger Wood Street 7%; Brent Run 4%; Granger Grand River 2%; Peoples Landfill 1%; Venice Park 1%","Venice Park 99%; Brent Run 1%","Carleton Farms 42%; C and C Expanded 24%; Pine Tree Acres 9%; Woodland Meadows 8%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Peoples Landfill 1%","Carleton Farms 38%; C and C Expanded 22%; Smiths Creek Landfill 10%; Pine Tree Acres 8%; Woodland Meadows 8%; Granger Wood Street 7%; Brent Run 4%; Granger Grand River 2%; Peoples Landfill 1%","Carleton Farms 45%; C and C Expanded 26%; Pine Tree Acres 8%; Granger Wood Street 8%; Woodland Meadows 6%; Brent Run 4%; Granger Grand River 2%","Carleton Farms 40%; C and C Expanded 23%; Smiths Creek Landfill 11%; Pine Tree Acres 8%; Granger Wood Street 7%; Woodland Meadows 5%; Brent Run 4%; Granger Grand River 2%","Woodland Meadows 55%; Carleton Farms 45%","Woodland Meadows 55%; Pine Tree Acres 45%","Woodland Meadows 55%; Granger Wood Street 45%","Brent Run 60%; Peoples Landfill 40%","Carleton Farms 48%; C and C Expanded 28%; Granger Wood Street 8%; Pine Tree Acres 8%; Brent Run 4%; Granger Grand River 2%; Woodland Meadows 1%","Carleton Farms 42%; C and C Expanded 25%; Smiths Creek Landfill 12%; Granger Wood Street 7%; Pine Tree Acres 7%; Brent Run 4%; Granger Grand River 2%; Woodland Meadows 1%","Carleton Farms 50%; C and C Expanded 30%; Granger Wood Street 8%; Pine Tree Acres 7%; Brent Run 3%; Granger Grand River 2%","Carleton Farms 44%; C and C Expanded 26%; Smiths Creek Landfill 13%; Granger Wood Street 7%; Pine Tree Acres 6%; Brent Run 3%; Granger Grand River 1%","Carleton Farms 34%; C and C Expanded 20%; Woodland Meadows 17%; Granger Wood Street 8%; Brent Run 5%; Pine Tree Acres 5%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 2%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 31%; C and C Expanded 19%; Woodland Meadows 16%; Smiths Creek Landfill 8%; Granger Wood Street 7%; Brent Run 5%; Pine Tree Acres 4%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 1%; Citizens Disposal 1%; Sauk Trail Hills 1%","Carleton Farms 35%; C and C Expanded 22%; Woodland Meadows 16%; Granger Wood Street 8%; Brent Run 5%; Pine Tree Acres 3%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 2%; Peoples Landfill 2%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 32%; C and C Expanded 20%; Woodland Meadows 15%; Smiths Creek Landfill 9%; Granger Wood Street 8%; Brent Run 5%; Pine Tree Acres 3%; Granger Grand River 2%; Venice Park 2%; Riverview Land Preserve 1%; Peoples Landfill 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Pine Tree Acres 84%; Riverview Land Preserve 16%","Pine Tree Acres 84%; Peoples Landfill 16%","Carleton Farms 36%; C and C Expanded 23%; Woodland Meadows 16%; Granger Wood Street 9%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%; Pine Tree Acres 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 33%; C and C Expanded 21%; Woodland Meadows 14%; Smiths Creek Landfill 9%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%; Pine Tree Acres 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 38%; C and C Expanded 25%; Woodland Meadows 15%; Granger Wood Street 9%; Brent Run 5%; Granger Grand River 3%; Venice Park 2%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Carleton Farms 34%; C and C Expanded 22%; Woodland Meadows 14%; Smiths Creek Landfill 10%; Granger Wood Street 8%; Brent Run 5%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%; Citizens Disposal 1%","Citizens Disposal 80%; Woodland Meadows 20%","Citizens Disposal 80%; Venice Park 20%","Carleton Farms 39%; C and C Expanded 26%; Woodland Meadows 14%; Granger Wood Street 9%; Brent Run 5%; Granger Grand River 3%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%","Carleton Farms 35%; C and C Expanded 23%; Woodland Meadows 13%; Smiths Creek Landfill 10%; Granger Wood Street 8%; Brent Run 4%; Granger Grand River 2%; Venice Park 1%; Peoples Landfill 1%; Riverview Land Preserve 1%; Sauk Trail Hills 1%","Riverview Land Preserve 86%; Woodland Meadows 14%","Carleton Farms 40%; C and C Expanded 27%; Woodland Meadows 13%; Granger Wood Street 10%; Brent Run 5%; Granger Grand River 3%; Peoples Landfill 1%; Venice Park 1%","Carleton Farms 35%; C and C Expanded 24%; Woodland Meadows 11%; Smiths Creek Landfill 11%; Granger Wood Street 9%; Brent Run 4%; Granger Grand River 2%; Peoples Landfill 1%; Venice Park 1%","Woodland Meadows 58%; Sauk Trail Hills 42%","Carleton Farms 41%; C and C Expanded 29%; Woodland Meadows 11%; Granger Wood Street 10%; Brent Run 4%; Granger Grand River 3%; Peoples Landfill 1%; Venice Park 1%","Carleton Farms 36%; C and C Expanded 26%; Smiths Creek Landfill 12%; Woodland Meadows 10%; Granger Wood Street 9%; Brent Run 4%; Granger Grand River 2%; Peoples Landfill 1%; Venice Park 1%","Carleton Farms 42%; C and C Expanded 31%; Granger Wood Street 10%; Woodland Meadows 10%; Brent Run 4%; Granger Grand River 3%; Peoples Landfill 1%","Carleton Farms 36%; C and C Expanded 27%; Smiths Creek Landfill 12%; Granger Wood Street 9%; Woodland Meadows 8%; Brent Run 3%; Granger Grand River 2%; Peoples Landfill 1%","Brent Run 95%; Venice Park 5%","Carleton Farms 43%; C and C Expanded 33%; Granger Wood Street 10%; Woodland Meadows 7%; Brent Run 3%; Granger Grand River 3%; Peoples Landfill 1%","Carleton Farms 37%; C and C Expanded 28%; Smiths Creek Landfill 13%; Granger Wood Street 9%; Woodland Meadows 6%; Brent Run 3%; Granger Grand River 2%; Peoples Landfill 1%","Vienna Junction","Arbor Hills","Eagle Valley","Sauk Trail Hills","Pine Tree Acres","Woodland Meadows","Citizens Disposal","Riverview Land Preserve","Carleton Farms","McGill Road","Granger Grand River","Granger Wood Street","Venice Park","Brent Run","Arbor Hills 100%","Sauk Trail Hills 77%; Arbor Hills 23%","Woodland Meadows 55%; McGill Road 45%","Sauk Trail Hills 86%; Arbor Hills 14%"];
+// Q1 rows: [origin, tons, miles to Arbor Hills, nearest-open: miles new, incr ton-miles, gross added ton-miles, destination; capacity-proportional: miles new, incr ton-miles, destination]
+var Q1 = {"S1":{"2030":[[0,1068477.9,22.12,14.53,-8109747,0,0,53.44,33468923,12],[1,471661.6,24.73,28.56,1806464,1806464,1,58.93,16130153,12],[2,141994.4,19.62,19.05,-80937,0,2,48.62,4118190,12],[4,82870.9,44.87,19.32,-2117351,0,3,73.28,2354113,12],[3,72731.5,30.69,17.13,-986239,0,0,57.08,1919537,12],[5,52879.6,23.91,35.29,601769,601769,4,59.86,1900961,12],[6,34073.9,50.86,22.09,-980307,0,5,62.42,393823,12],[7,9503.1,58.42,31.15,-259151,0,5,72.32,132108,12],[9,1698.9,129.13,52.96,-129406,0,7,127.31,-3086,12],[12,1025.5,54.21,8.76,-46609,0,4,72.94,19211,12],[13,825.3,78.57,33.12,-37511,0,4,80.05,1223,12],[14,142.1,52.56,5.98,-6620,0,9,62.35,1391,12],[10,136.6,88.19,12.9,-10282,0,8,81.93,-855,12],[11,127.1,52.6,37.51,-1919,0,9,66.01,1705,12],[18,75.8,108.43,45.21,-4791,0,6,107.79,-48,12],[17,74.0,89.0,14.64,-5504,0,10,100.58,857,12],[8,53.1,59.12,8.49,-2691,0,6,67.57,449,12],[19,47.3,78.32,1.9,-3618,0,11,90.07,556,13],[20,46.8,171.59,95.42,-3566,0,7,169.78,-85,12],[16,11.8,204.72,128.55,-900,0,7,200.28,-52,12],[21,5.4,74.8,15.99,-316,0,7,76.8,11,12],[15,5.2,109.28,46.91,-325,0,3,117.45,43,12],[22,1.0,99.48,28.95,-68,0,10,116.28,16,12]],"2031":[[0,1068477.9,22.12,14.53,-8109747,0,0,55.15,35290695,14],[1,471661.6,24.73,28.56,1806464,1806464,1,60.69,16962505,14],[2,141994.4,19.62,20.48,122115,122115,1,49.3,4214896,14],[4,82870.9,44.87,19.32,-2117351,0,3,75.37,2527596,14],[3,72731.5,30.69,17.13,-986239,0,0,58.82,2046012,14],[5,52879.6,23.91,35.29,601769,601769,4,60.61,1940664,14],[6,34073.9,50.86,22.09,-980307,0,5,63.27,422775,14],[7,9503.1,58.42,31.15,-259151,0,5,73.25,140895,14],[9,1698.9,129.13,52.96,-129406,0,7,125.78,-5698,14],[12,1025.5,54.21,8.76,-46609,0,4,73.64,19929,14],[13,825.3,78.57,33.12,-37511,0,4,81.51,2430,14],[14,142.1,52.56,5.98,-6620,0,9,61.54,1276,14],[10,136.6,88.19,12.9,-10282,0,8,80.02,-1115,14],[11,127.1,52.6,37.51,-1919,0,9,65.92,1694,14],[18,75.8,108.43,45.21,-4791,0,6,106.96,-111,14],[17,74.0,89.0,14.64,-5504,0,10,100.87,879,14],[8,53.1,59.12,8.49,-2691,0,6,66.62,399,14],[19,47.3,78.32,1.9,-3618,0,11,91.76,636,15],[20,46.8,171.59,95.42,-3566,0,7,168.24,-157,14],[16,11.8,204.72,128.55,-900,0,7,198.72,-71,14],[21,5.4,74.8,15.99,-316,0,7,75.31,3,14],[15,5.2,109.28,46.91,-325,0,3,119.46,53,14],[22,1.0,99.48,28.95,-68,0,10,116.91,17,14]],"2032":[[0,1068477.9,22.12,14.53,-8109747,0,0,57.07,37340128,16],[1,471661.6,24.73,28.56,1806464,1806464,1,62.7,17910166,16],[2,141994.4,19.62,20.48,122115,122115,1,50.0,4313182,16],[4,82870.9,44.87,19.32,-2117351,0,3,77.8,2728996,16],[3,72731.5,30.69,17.13,-986239,0,0,60.79,2189428,16],[5,52879.6,23.91,35.29,601769,601769,4,61.43,1984282,16],[6,34073.9,50.86,22.09,-980307,0,5,64.18,453837,16],[7,9503.1,58.42,31.15,-259151,0,5,74.24,150386,16],[9,1698.9,129.13,52.96,-129406,0,7,123.99,-8729,16],[12,1025.5,54.21,8.76,-46609,0,4,74.48,20786,16],[13,825.3,78.57,33.12,-37511,0,4,83.23,3847,16],[14,142.1,52.56,5.98,-6620,0,9,60.53,1132,16],[10,136.6,88.19,12.9,-10282,0,8,77.75,-1426,16],[11,127.1,52.6,37.51,-1919,0,9,65.73,1669,16],[18,75.8,108.43,45.21,-4791,0,6,106.03,-182,16],[17,74.0,89.0,14.64,-5504,0,10,101.24,906,16],[8,53.1,59.12,8.49,-2691,0,6,65.51,340,16],[19,47.3,78.32,1.9,-3618,0,11,93.73,729,17],[20,46.8,171.59,95.42,-3566,0,7,166.46,-240,16],[16,11.8,204.72,128.55,-900,0,7,196.9,-92,16],[21,5.4,74.8,15.99,-316,0,7,73.57,-7,16],[15,5.2,109.28,46.91,-325,0,3,121.86,66,16],[22,1.0,99.48,28.95,-68,0,10,117.66,18,16]],"2033":[[0,1068477.9,22.12,14.53,-8109747,0,0,59.79,40247218,18],[1,471661.6,24.73,28.56,1806464,1806464,1,65.71,19331024,18],[2,141994.4,19.62,20.48,122115,122115,1,50.44,4375658,18],[4,82870.9,44.87,42.69,-180659,0,0,81.99,3075938,18],[3,72731.5,30.69,17.13,-986239,0,0,63.72,2402274,18],[5,52879.6,23.91,35.29,601769,601769,4,62.29,2029369,18],[6,34073.9,50.86,22.09,-980307,0,5,65.09,484744,18],[7,9503.1,58.42,31.15,-259151,0,5,75.32,160576,18],[9,1698.9,129.13,52.96,-129406,0,7,120.78,-14193,18],[12,1025.5,54.21,8.76,-46609,0,4,75.7,22042,18],[13,825.3,78.57,33.12,-37511,0,4,86.12,6229,18],[14,142.1,52.56,5.98,-6620,0,9,58.32,819,18],[10,136.6,88.19,12.9,-10282,0,8,73.58,-1996,18],[11,127.1,52.6,37.51,-1919,0,9,64.8,1551,18],[18,75.8,108.43,45.21,-4791,0,6,104.3,-313,18],[17,74.0,89.0,14.64,-5504,0,10,101.64,936,18],[8,53.1,59.12,8.49,-2691,0,6,63.28,221,18],[19,47.3,78.32,1.9,-3618,0,11,97.44,905,19],[20,46.8,171.59,95.42,-3566,0,7,163.24,-391,18],[16,11.8,204.72,128.55,-900,0,7,193.6,-131,18],[21,5.4,74.8,15.99,-316,0,7,70.4,-24,18],[15,5.2,109.28,72.35,-192,0,10,126.27,89,18],[22,1.0,99.48,28.95,-68,0,10,118.67,19,18]],"2034":[[0,1068477.9,22.12,14.53,-8109747,0,0,65.44,46282365,20],[1,471661.6,24.73,36.04,5334493,5334493,0,70.69,21677102,20],[2,141994.4,19.62,32.11,1773510,1773510,5,54.02,4884663,20],[4,82870.9,44.87,42.69,-180659,0,0,86.74,3469601,20],[3,72731.5,30.69,17.13,-986239,0,0,69.29,2807695,20],[5,52879.6,23.91,35.29,601769,601769,4,65.16,2181293,20],[6,34073.9,50.86,22.09,-980307,0,5,69.51,635430,20],[7,9503.1,58.42,31.15,-259151,0,5,79.89,204076,20],[9,1698.9,129.13,52.96,-129406,0,7,117.01,-20598,20],[12,1025.5,54.21,8.76,-46609,0,4,76.89,23259,20],[13,825.3,78.57,33.12,-37511,0,4,88.98,8589,20],[14,142.1,52.56,5.98,-6620,0,9,57.7,731,20],[10,136.6,88.19,12.9,-10282,0,8,69.91,-2497,20],[11,127.1,52.6,37.51,-1919,0,9,66.57,1777,20],[18,75.8,108.43,45.21,-4791,0,6,101.69,-511,20],[17,74.0,89.0,14.64,-5504,0,10,101.74,943,20],[8,53.1,59.12,8.49,-2691,0,6,61.33,117,20],[19,47.3,78.32,1.9,-3618,0,11,100.1,1031,21],[20,46.8,171.59,95.42,-3566,0,7,159.47,-567,20],[16,11.8,204.72,128.55,-900,0,7,189.66,-178,20],[21,5.4,74.8,15.99,-316,0,7,67.0,-42,20],[15,5.2,109.28,72.35,-192,0,10,129.62,106,20],[22,1.0,99.48,28.95,-68,0,10,119.72,20,20]],"2035":[[0,1068477.9,22.12,14.53,-8109747,0,0,69.79,50935240,23],[1,471661.6,24.73,36.04,5334493,5334493,0,74.57,23505359,23],[2,141994.4,19.62,32.11,1773510,1773510,5,56.54,5242394,23],[4,82870.9,44.87,42.69,-180659,0,0,91.13,3833224,23],[3,72731.5,30.69,17.13,-986239,0,0,74.31,3172662,23],[5,52879.6,23.91,48.97,1325162,1325162,22,66.88,2272410,23],[6,34073.9,50.86,22.09,-980307,0,5,74.68,811743,23],[7,9503.1,58.42,31.15,-259151,0,5,85.22,254656,23],[9,1698.9,129.13,52.96,-129406,0,7,111.96,-29177,23],[12,1025.5,54.21,12.01,-43276,0,22,77.3,23674,23],[13,825.3,78.57,36.37,-34829,0,22,90.95,10221,23],[14,142.1,52.56,5.98,-6620,0,9,55.83,465,23],[10,136.6,88.19,12.9,-10282,0,8,64.88,-3184,23],[11,127.1,52.6,37.51,-1919,0,9,68.15,1978,23],[18,75.8,108.43,45.21,-4791,0,6,98.09,-784,23],[17,74.0,89.0,14.64,-5504,0,10,101.08,894,23],[8,53.1,59.12,8.49,-2691,0,6,58.14,-52,23],[19,47.3,78.32,1.9,-3618,0,11,101.92,1117,24],[20,46.8,171.59,95.42,-3566,0,7,154.42,-804,23],[16,11.8,204.72,128.55,-900,0,7,184.5,-239,23],[21,5.4,74.8,15.99,-316,0,7,62.23,-67,23],[15,5.2,109.28,72.35,-192,0,10,132.41,120,23],[22,1.0,99.48,28.95,-68,0,10,120.03,20,23]],"2036":[[0,1068477.9,22.12,29.14,7500715,7500715,5,76.44,58036848,25],[1,471661.6,24.73,43.69,8942704,8942704,5,80.08,26104221,25],[2,141994.4,19.62,32.11,1773510,1773510,5,60.29,5774395,25],[4,82870.9,44.87,55.46,877603,877603,5,97.46,4357795,25],[3,72731.5,30.69,27.37,-241469,0,5,81.93,3726853,25],[5,52879.6,23.91,48.97,1325162,1325162,22,69.14,2391729,25],[6,34073.9,50.86,22.09,-980307,0,5,82.67,1084018,25],[7,9503.1,58.42,31.15,-259151,0,5,93.45,332941,25],[9,1698.9,129.13,52.96,-129406,0,7,104.25,-42270,25],[12,1025.5,54.21,12.01,-43276,0,22,77.1,23478,25],[13,825.3,78.57,36.37,-34829,0,22,93.3,12159,25],[14,142.1,52.56,5.98,-6620,0,9,53.28,102,25],[10,136.6,88.19,12.9,-10282,0,8,57.69,-4165,25],[11,127.1,52.6,37.51,-1919,0,9,70.69,2300,25],[18,75.8,108.43,45.21,-4791,0,6,92.26,-1226,25],[17,74.0,89.0,14.64,-5504,0,10,99.34,765,25],[8,53.1,59.12,8.49,-2691,0,6,53.2,-315,25],[19,47.3,78.32,1.9,-3618,0,11,104.38,1234,26],[20,46.8,171.59,95.42,-3566,0,7,146.71,-1165,25],[16,11.8,204.72,128.55,-900,0,7,176.63,-332,25],[21,5.4,74.8,15.99,-316,0,7,55.07,-106,25],[15,5.2,109.28,72.35,-192,0,10,136.12,140,25],[22,1.0,99.48,28.95,-68,0,10,119.7,20,25]],"2037":[[0,1068477.9,22.12,74.81,56298101,56298101,22,97.17,80185791,27],[1,471661.6,24.73,47.96,10956699,10956699,22,96.8,33991478,27],[2,141994.4,19.62,61.62,5963764,5963764,22,72.62,7525203,27],[4,82870.9,44.87,65.66,1722886,1722886,22,116.62,5946246,27],[3,72731.5,30.69,77.83,3428564,3428564,22,105.84,5466101,27],[5,52879.6,23.91,48.97,1325162,1325162,22,76.12,2760786,27],[6,34073.9,50.86,98.05,1607949,1607949,22,108.72,1971428,27],[7,9503.1,58.42,109.56,485991,485991,22,120.23,587364,27],[9,1698.9,129.13,52.96,-129406,0,7,79.9,-83642,27],[12,1025.5,54.21,12.01,-43276,0,22,75.24,21565,27],[13,825.3,78.57,36.37,-34829,0,22,99.46,17239,27],[14,142.1,52.56,38.98,-1930,0,8,46.24,-899,27],[10,136.6,88.19,12.9,-10282,0,8,36.12,-7111,27],[11,127.1,52.6,75.44,2904,2904,8,80.08,3494,27],[18,75.8,108.43,45.21,-4791,0,6,73.02,-2683,27],[17,74.0,89.0,14.64,-5504,0,10,92.41,252,27],[8,53.1,59.12,8.49,-2691,0,6,37.59,-1145,27],[19,47.3,78.32,1.9,-3618,0,11,110.83,1539,28],[20,46.8,171.59,95.42,-3566,0,7,122.36,-2305,27],[16,11.8,204.72,128.55,-900,0,7,151.37,-631,27],[21,5.4,74.8,15.99,-316,0,7,32.76,-226,27],[15,5.2,109.28,72.35,-192,0,10,146.06,192,27],[22,1.0,99.48,28.95,-68,0,10,117.1,17,27]],"2038":[[0,1068477.9,22.12,83.45,65529750,65529750,29,102.89,86305867,30],[1,471661.6,24.73,56.6,15031855,15031855,29,106.77,38694620,30],[2,141994.4,19.62,70.26,7190595,7190595,29,73.75,7685864,30],[4,82870.9,44.87,74.31,2439719,2439719,29,126.65,6777279,30],[3,72731.5,30.69,86.47,4056964,4056964,29,110.88,5832042,30],[5,52879.6,23.91,57.61,1782041,1782041,29,85.51,3257442,30],[6,34073.9,50.86,106.69,1902348,1902348,29,109.7,2004748,30],[7,9503.1,58.42,118.2,568098,568098,29,121.21,596657,30],[9,1698.9,129.13,79.56,-84215,0,8,83.68,-77215,30],[12,1025.5,54.21,20.22,-34856,0,29,88.25,34907,30],[13,825.3,78.57,43.34,-29076,0,29,112.48,27985,30],[14,142.1,52.56,38.98,-1930,0,8,44.64,-1125,30],[10,136.6,88.19,12.9,-10282,0,8,23.41,-8847,30],[11,127.1,52.6,75.44,2904,2904,8,78.9,3343,30],[18,75.8,108.43,51.0,-4353,0,29,84.83,-1788,30],[17,74.0,89.0,14.64,-5504,0,10,105.41,1215,30],[8,53.1,59.12,45.11,-745,0,8,46.62,-664,30],[19,47.3,78.32,1.9,-3618,0,11,109.84,1492,31],[20,46.8,171.59,122.02,-2321,0,8,126.14,-2128,30],[16,11.8,204.72,151.28,-632,0,10,155.31,-584,30],[21,5.4,74.8,28.5,-249,0,8,33.86,-220,30],[15,5.2,109.28,72.35,-192,0,10,159.15,260,30],[22,1.0,99.48,28.95,-68,0,10,130.26,30,30]],"2039":[[0,1068477.9,22.12,93.01,75744399,75744399,10,104.53,88058107,32],[1,471661.6,24.73,66.16,19540940,19540940,10,110.89,40636661,32],[2,141994.4,19.62,73.9,7707454,7707454,8,74.1,7736024,32],[4,82870.9,44.87,83.87,3231964,3231964,10,130.94,7133012,32],[3,72731.5,30.69,96.03,4752278,4752278,10,112.92,5980415,32],[5,52879.6,23.91,67.17,2287570,2287570,10,87.83,3380221,32],[6,34073.9,50.86,109.79,2007977,2007977,8,110.01,2015458,32],[7,9503.1,58.42,121.3,597557,597557,8,121.52,599644,32],[9,1698.9,129.13,79.56,-84215,0,8,81.07,-81654,32],[12,1025.5,54.21,29.78,-25053,0,10,93.81,40607,32],[13,825.3,78.57,52.9,-21186,0,10,118.13,32646,32],[14,142.1,52.56,38.98,-1930,0,8,40.98,-1646,32],[10,136.6,88.19,12.9,-10282,0,8,16.45,-9797,32],[11,127.1,52.6,75.44,2904,2904,8,76.8,3076,32],[18,75.8,108.43,51.31,-4329,0,10,87.56,-1581,32],[17,74.0,89.0,14.64,-5504,0,10,112.0,1703,32],[8,53.1,59.12,45.11,-745,0,8,45.78,-709,32],[19,47.3,78.32,1.9,-3618,0,11,89.15,513,33],[20,46.8,171.59,122.02,-2321,0,8,123.53,-2250,32],[16,11.8,204.72,151.28,-632,0,10,155.02,-587,32],[21,5.4,74.8,28.5,-249,0,8,30.4,-238,32],[15,5.2,109.28,72.35,-192,0,10,166.04,296,32],[22,1.0,99.48,28.95,-68,0,10,137.6,37,32]]},"S2":{"2031":[[0,824758.1,22.12,14.53,-6259914,0,0,53.17,25611792,34],[1,364075.6,24.73,28.56,1394410,1394410,1,58.54,12307934,34],[2,109605.4,19.62,19.05,-62475,0,2,49.48,3272714,34],[4,63968.0,44.87,19.32,-1634383,0,3,71.69,1715665,34],[3,56141.5,30.69,17.13,-761278,0,0,56.44,1445457,34],[5,40817.7,23.91,35.29,464506,464506,4,60.53,1494945,34],[6,26301.7,50.86,22.09,-756699,0,5,62.49,305859,34],[7,7335.5,58.42,31.15,-200038,0,5,72.3,101810,34],[9,1311.4,129.13,52.96,-99888,0,7,129.24,149,34],[12,791.6,54.21,8.76,-35977,0,4,73.26,15080,34],[13,637.1,78.57,33.12,-28955,0,4,79.39,525,34],[14,109.7,52.56,5.98,-5110,0,9,63.96,1251,34],[10,105.4,88.19,12.9,-7937,0,8,84.07,-434,34],[11,98.1,52.6,37.51,-1481,0,9,66.96,1409,34],[18,58.5,108.43,45.21,-3699,0,6,109.21,46,34],[17,57.1,89.0,14.64,-4249,0,10,101.31,703,34],[8,41.0,59.12,8.49,-2077,0,6,69.3,418,34],[19,36.5,78.32,1.9,-2793,0,11,88.11,358,35],[20,36.1,171.59,95.42,-2753,0,7,171.71,4,34],[16,9.1,204.72,128.55,-695,0,7,202.32,-22,34],[21,4.2,74.8,15.99,-244,0,7,78.69,16,34],[15,4.0,109.28,46.91,-251,0,3,115.64,26,34],[22,0.8,99.48,28.95,-53,0,10,116.82,13,34]],"2032":[[0,1068477.9,22.12,14.53,-8109747,0,0,53.72,33766796,36],[1,471661.6,24.73,28.56,1806464,1806464,1,59.27,16289636,36],[2,141994.4,19.62,19.05,-80937,0,2,49.78,4282121,36],[4,82870.9,44.87,19.32,-2117351,0,3,72.38,2279612,36],[3,72731.5,30.69,17.13,-986239,0,0,56.94,1908940,36],[5,52879.6,23.91,35.29,601769,601769,4,61.01,1961594,36],[6,34073.9,50.86,22.09,-980307,0,5,62.61,400497,36],[7,9503.1,58.42,31.15,-259151,0,5,72.44,133188,36],[9,1698.9,129.13,52.96,-129406,0,7,129.02,-185,36],[12,1025.5,54.21,8.76,-46609,0,4,73.93,20224,36],[13,825.3,78.57,33.12,-37511,0,4,80.14,1297,36],[14,142.1,52.56,5.98,-6620,0,9,63.74,1589,36],[10,136.6,88.19,12.9,-10282,0,8,83.45,-648,36],[11,127.1,52.6,37.51,-1919,0,9,66.85,1812,36],[18,75.8,108.43,45.21,-4791,0,6,109.39,73,36],[17,74.0,89.0,14.64,-5504,0,10,101.94,958,36],[8,53.1,59.12,8.49,-2691,0,6,69.29,541,36],[19,47.3,78.32,1.9,-3618,0,11,88.54,484,37],[20,46.8,171.59,95.42,-3566,0,7,171.49,-5,36],[16,11.8,204.72,128.55,-900,0,7,202.17,-30,36],[21,5.4,74.8,15.99,-316,0,7,78.41,19,36],[15,5.2,109.28,46.91,-325,0,3,116.45,37,36],[22,1.0,99.48,28.95,-68,0,10,117.55,18,36]],"2033":[[0,1068477.9,22.12,14.53,-8109747,0,0,54.36,34452956,38],[1,471661.6,24.73,28.56,1806464,1806464,1,60.12,16692782,38],[2,141994.4,19.62,19.05,-80937,0,2,50.13,4331605,38],[4,82870.9,44.87,19.32,-2117351,0,3,73.18,2346239,38],[3,72731.5,30.69,17.13,-986239,0,0,57.52,1951451,38],[5,52879.6,23.91,35.29,601769,601769,4,61.56,1990704,38],[6,34073.9,50.86,22.09,-980307,0,5,62.76,405475,38],[7,9503.1,58.42,31.15,-259151,0,5,72.59,134701,38],[9,1698.9,129.13,52.96,-129406,0,7,128.76,-627,38],[12,1025.5,54.21,8.76,-46609,0,4,74.72,21030,38],[13,825.3,78.57,33.12,-37511,0,4,81.02,2019,38],[14,142.1,52.56,5.98,-6620,0,9,63.49,1553,38],[10,136.6,88.19,12.9,-10282,0,8,82.72,-747,38],[11,127.1,52.6,37.51,-1919,0,9,66.72,1795,38],[18,75.8,108.43,45.21,-4791,0,6,109.61,89,38],[17,74.0,89.0,14.64,-5504,0,10,102.68,1012,38],[8,53.1,59.12,8.49,-2691,0,6,69.28,540,38],[19,47.3,78.32,1.9,-3618,0,11,89.02,507,39],[20,46.8,171.59,95.42,-3566,0,7,171.23,-17,38],[16,11.8,204.72,128.55,-900,0,7,202.0,-32,38],[21,5.4,74.8,15.99,-316,0,7,78.07,18,38],[15,5.2,109.28,46.91,-325,0,3,117.4,42,38],[22,1.0,99.48,28.95,-68,0,10,118.41,18,38]],"2034":[[0,1068477.9,22.12,14.53,-8109747,0,0,55.09,35232974,42],[1,471661.6,24.73,28.56,1806464,1806464,1,61.12,17163145,42],[2,141994.4,19.62,19.05,-80937,0,2,50.53,4388558,42],[4,82870.9,44.87,19.32,-2117351,0,3,74.12,2423781,42],[3,72731.5,30.69,17.13,-986239,0,0,58.18,1999734,42],[5,52879.6,23.91,36.43,661827,661827,40,62.21,2025083,42],[6,34073.9,50.86,22.09,-980307,0,5,62.91,410646,42],[7,9503.1,58.42,31.15,-259151,0,5,72.76,136274,42],[9,1698.9,129.13,52.96,-129406,0,7,128.47,-1113,42],[12,1025.5,54.21,9.65,-45692,0,41,75.67,22003,42],[13,825.3,78.57,34.01,-36773,0,41,82.05,2875,42],[14,142.1,52.56,5.98,-6620,0,9,63.18,1510,42],[10,136.6,88.19,12.9,-10282,0,8,81.86,-864,42],[11,127.1,52.6,37.51,-1919,0,9,66.56,1775,42],[18,75.8,108.43,45.21,-4791,0,6,109.88,110,42],[17,74.0,89.0,14.64,-5504,0,10,103.57,1078,42],[8,53.1,59.12,8.49,-2691,0,6,69.28,540,42],[19,47.3,78.32,1.9,-3618,0,11,89.58,533,43],[20,46.8,171.59,95.42,-3566,0,7,170.94,-30,42],[16,11.8,204.72,128.55,-900,0,7,201.81,-34,42],[21,5.4,74.8,15.99,-316,0,7,77.7,16,42],[15,5.2,109.28,46.91,-325,0,3,118.52,48,42],[22,1.0,99.48,28.95,-68,0,10,119.45,19,42]],"2035":[[0,1068477.9,22.12,14.64,-7987353,0,44,56.03,36232592,46],[1,471661.6,24.73,28.56,1806464,1806464,1,62.26,17701294,46],[2,141994.4,19.62,19.16,-65241,0,45,51.02,4458100,46],[4,82870.9,44.87,19.32,-2117351,0,3,75.21,2513905,46],[3,72731.5,30.69,18.82,-863280,0,44,59.04,2062136,46],[5,52879.6,23.91,39.42,820162,820162,1,62.91,2062186,46],[6,34073.9,50.86,22.09,-980307,0,5,63.2,420361,46],[7,9503.1,58.42,31.15,-259151,0,5,73.07,139213,46],[9,1698.9,129.13,52.96,-129406,0,7,128.05,-1833,46],[12,1025.5,54.21,12.01,-43276,0,22,76.59,22948,46],[13,825.3,78.57,36.37,-34829,0,22,83.15,3777,46],[14,142.1,52.56,5.98,-6620,0,9,62.87,1465,46],[10,136.6,88.19,12.9,-10282,0,8,80.9,-996,46],[11,127.1,52.6,37.51,-1919,0,9,66.43,1758,46],[18,75.8,108.43,45.21,-4791,0,6,110.05,123,46],[17,74.0,89.0,14.64,-5504,0,10,104.42,1142,46],[8,53.1,59.12,8.49,-2691,0,6,69.21,536,46],[19,47.3,78.32,1.9,-3618,0,11,90.22,563,47],[20,46.8,171.59,95.42,-3566,0,7,170.52,-50,46],[16,11.8,204.72,128.55,-900,0,7,201.5,-38,46],[21,5.4,74.8,15.99,-316,0,7,77.21,13,46],[15,5.2,109.28,46.91,-325,0,3,119.75,55,46],[22,1.0,99.48,28.95,-68,0,10,120.47,20,46]],"2036":[[0,1068477.9,22.12,14.82,-7799889,0,1,56.98,37244031,49],[1,471661.6,24.73,28.56,1806464,1806464,1,63.47,18271213,49],[2,141994.4,19.62,20.48,122115,122115,1,51.51,4528792,49],[4,82870.9,44.87,19.32,-2117351,0,3,76.33,2607296,49],[3,72731.5,30.69,21.41,-674949,0,1,59.89,2124024,49],[5,52879.6,23.91,39.42,820162,820162,1,63.67,2102663,49],[6,34073.9,50.86,22.09,-980307,0,5,63.4,427283,49],[7,9503.1,58.42,31.15,-259151,0,5,73.29,141330,49],[9,1698.9,129.13,52.96,-129406,0,7,127.67,-2480,49],[12,1025.5,54.21,12.13,-43156,0,48,77.62,24012,49],[13,825.3,78.57,36.47,-34747,0,48,84.37,4785,49],[14,142.1,52.56,5.98,-6620,0,9,62.55,1420,49],[10,136.6,88.19,12.9,-10282,0,8,79.88,-1135,49],[11,127.1,52.6,37.51,-1919,0,9,66.26,1737,49],[18,75.8,108.43,45.21,-4791,0,6,110.36,146,49],[17,74.0,89.0,14.64,-5504,0,10,105.45,1218,49],[8,53.1,59.12,8.49,-2691,0,6,69.21,536,49],[19,47.3,78.32,1.9,-3618,0,11,90.88,595,50],[20,46.8,171.59,95.42,-3566,0,7,170.14,-68,49],[16,11.8,204.72,128.55,-900,0,7,201.28,-41,49],[21,5.4,74.8,15.99,-316,0,7,76.75,10,49],[15,5.2,109.28,46.91,-325,0,3,121.12,62,49],[22,1.0,99.48,28.95,-68,0,10,121.65,22,49]],"2037":[[0,1068477.9,22.12,14.82,-7799889,0,1,57.96,38298235,51],[1,471661.6,24.73,28.56,1806464,1806464,1,64.83,18915757,51],[2,141994.4,19.62,20.48,122115,122115,1,52.01,4599345,51],[4,82870.9,44.87,19.32,-2117351,0,3,77.6,2712727,51],[3,72731.5,30.69,21.41,-674949,0,1,60.77,2187695,51],[5,52879.6,23.91,39.42,820162,820162,1,64.56,2149377,51],[6,34073.9,50.86,22.09,-980307,0,5,63.49,430343,51],[7,9503.1,58.42,31.15,-259151,0,5,73.4,142340,51],[9,1698.9,129.13,52.96,-129406,0,7,127.31,-3088,51],[12,1025.5,54.21,20.22,-34856,0,29,78.93,25350,51],[13,825.3,78.57,43.34,-29076,0,29,85.85,6011,51],[14,142.1,52.56,5.98,-6620,0,9,62.15,1362,51],[10,136.6,88.19,12.9,-10282,0,8,78.69,-1298,51],[11,127.1,52.6,37.51,-1919,0,9,65.98,1701,51],[18,75.8,108.43,45.21,-4791,0,6,110.86,184,51],[17,74.0,89.0,14.64,-5504,0,10,106.79,1317,51],[8,53.1,59.12,8.49,-2691,0,6,69.27,539,51],[19,47.3,78.32,1.9,-3618,0,11,91.62,630,52],[20,46.8,171.59,95.42,-3566,0,7,169.78,-85,51],[16,11.8,204.72,128.55,-900,0,7,201.15,-42,51],[21,5.4,74.8,15.99,-316,0,7,76.27,8,51],[15,5.2,109.28,46.91,-325,0,3,122.77,70,51],[22,1.0,99.48,28.95,-68,0,10,123.16,23,51]],"2038":[[0,1068477.9,22.12,21.29,-890136,0,53,59.75,40202847,57],[1,471661.6,24.73,34.11,4424263,4424263,54,66.85,19867071,57],[2,141994.4,19.62,25.73,867885,867885,53,53.01,4740681,57],[4,82870.9,44.87,19.32,-2117351,0,3,79.45,2865837,57],[3,72731.5,30.69,24.1,-479189,0,53,62.37,2304226,57],[5,52879.6,23.91,45.99,1167383,1167383,55,65.85,2217570,57],[6,34073.9,50.86,22.09,-980307,0,5,64.09,450706,57],[7,9503.1,58.42,31.15,-259151,0,5,74.03,148384,57],[9,1698.9,129.13,52.96,-129406,0,7,126.52,-4437,57],[12,1025.5,54.21,20.22,-34856,0,29,80.32,26774,57],[13,825.3,78.57,43.34,-29076,0,29,87.67,7509,57],[14,142.1,52.56,5.98,-6620,0,9,61.73,1304,57],[10,136.6,88.19,12.9,-10282,0,8,77.08,-1517,57],[11,127.1,52.6,37.51,-1919,0,9,65.95,1697,57],[18,75.8,108.43,45.21,-4791,0,6,111.1,202,57],[17,74.0,89.0,19.62,-5136,0,56,108.16,1418,57],[8,53.1,59.12,8.49,-2691,0,6,69.13,532,57],[19,47.3,78.32,1.9,-3618,0,11,92.62,677,58],[20,46.8,171.59,95.42,-3566,0,7,168.98,-122,57],[16,11.8,204.72,128.55,-900,0,7,200.67,-48,57],[21,5.4,74.8,15.99,-316,0,7,75.42,3,57],[15,5.2,109.28,46.91,-325,0,3,124.88,81,57],[22,1.0,99.48,34.69,-63,0,56,124.83,25,57]],"2039":[[0,1068477.9,22.12,29.14,7500715,7500715,5,60.1,40575647,59],[1,471661.6,24.73,40.85,7603185,7603185,3,67.79,20309084,59],[2,141994.4,19.62,32.11,1773510,1773510,5,52.78,4709218,59],[4,82870.9,44.87,19.32,-2117351,0,3,80.62,2962309,59],[3,72731.5,30.69,27.37,-241469,0,5,62.67,2326156,59],[5,52879.6,23.91,53.96,1589031,1589031,6,66.33,2243368,59],[6,34073.9,50.86,22.09,-980307,0,5,63.46,429308,59],[7,9503.1,58.42,31.15,-259151,0,5,73.42,142589,59],[9,1698.9,129.13,52.96,-129406,0,7,126.32,-4771,59],[12,1025.5,54.21,20.22,-34856,0,29,81.63,28123,59],[13,825.3,78.57,43.34,-29076,0,29,89.16,8741,59],[14,142.1,52.56,5.98,-6620,0,9,60.98,1196,59],[10,136.6,88.19,12.9,-10282,0,8,75.65,-1713,59],[11,127.1,52.6,37.51,-1919,0,9,65.12,1592,59],[18,75.8,108.43,45.21,-4791,0,6,111.93,265,59],[17,74.0,89.0,22.87,-4895,0,29,109.6,1524,59],[8,53.1,59.12,8.49,-2691,0,6,69.21,536,59],[19,47.3,78.32,1.9,-3618,0,11,93.21,705,60],[20,46.8,171.59,95.42,-3566,0,7,168.79,-131,59],[16,11.8,204.72,128.55,-900,0,7,200.79,-46,59],[21,5.4,74.8,15.99,-316,0,7,75.01,1,59],[15,5.2,109.28,46.91,-325,0,3,126.8,91,59],[22,1.0,99.48,38.44,-59,0,29,126.36,26,59]]},"S3":{"2031":[[0,917395.1,22.12,14.53,-6963029,0,0,53.97,29220486,61],[1,404968.7,24.73,28.56,1551030,1551030,1,59.74,14179040,61],[2,121916.4,19.62,19.05,-69492,0,2,48.43,3512783,61],[4,71152.9,44.87,19.32,-1817958,0,3,74.58,2114064,61],[3,62447.3,30.69,17.13,-846785,0,0,57.73,1688626,61],[5,45402.4,23.91,35.29,516679,516679,4,59.98,1637821,61],[6,29255.9,50.86,22.09,-841692,0,5,62.38,336934,61],[7,8159.4,58.42,31.15,-222507,0,5,72.33,113482,61],[9,1458.7,129.13,52.96,-111108,0,7,126.34,-4074,61],[12,880.5,54.21,8.76,-40018,0,4,73.53,17010,61],[13,708.6,78.57,33.12,-32207,0,4,81.09,1783,61],[14,122.0,52.56,5.98,-5684,0,9,61.39,1077,61],[10,117.3,88.19,12.9,-8828,0,8,80.38,-916,61],[11,109.2,52.6,37.51,-1647,0,9,65.39,1396,61],[18,65.1,108.43,45.21,-4114,0,6,107.47,-63,61],[17,63.5,89.0,14.64,-4726,0,10,100.98,761,61],[8,45.6,59.12,8.49,-2310,0,6,66.86,353,61],[19,40.6,78.32,1.9,-3106,0,11,91.3,528,62],[20,40.2,171.59,95.42,-3062,0,7,168.8,-112,61],[16,10.2,204.72,128.55,-773,0,7,199.35,-54,61],[21,4.6,74.8,15.99,-271,0,7,75.76,4,61],[15,4.5,109.28,46.91,-279,0,3,119.06,44,61],[22,0.8,99.48,28.95,-59,0,10,116.85,14,61]],"2032":[[0,1068477.9,22.12,14.53,-8109747,0,0,54.73,34843996,63],[1,471661.6,24.73,28.56,1806464,1806464,1,60.8,17014231,63],[2,141994.4,19.62,19.05,-80937,0,2,48.34,4077727,63],[4,82870.9,44.87,19.32,-2117351,0,3,76.18,2594808,63],[3,72731.5,30.69,17.13,-986239,0,0,58.62,2031160,63],[5,52879.6,23.91,35.29,601769,601769,4,60.21,1919547,63],[6,34073.9,50.86,22.09,-980307,0,5,62.45,394875,63],[7,9503.1,58.42,31.15,-259151,0,5,72.46,133410,63],[9,1698.9,129.13,52.96,-129406,0,7,125.14,-6774,63],[12,1025.5,54.21,8.76,-46609,0,4,74.22,20516,63],[13,825.3,78.57,33.12,-37511,0,4,82.33,3103,63],[14,142.1,52.56,5.98,-6620,0,9,60.31,1102,63],[10,136.6,88.19,12.9,-10282,0,8,78.56,-1315,63],[11,127.1,52.6,37.51,-1919,0,9,64.75,1545,63],[18,75.8,108.43,45.21,-4791,0,6,107.03,-106,63],[17,74.0,89.0,14.64,-5504,0,10,101.43,920,63],[8,53.1,59.12,8.49,-2691,0,6,66.02,367,63],[19,47.3,78.32,1.9,-3618,0,11,92.75,683,64],[20,46.8,171.59,95.42,-3566,0,7,167.61,-186,63],[16,11.8,204.72,128.55,-900,0,7,198.2,-77,63],[21,5.4,74.8,15.99,-316,0,7,74.51,-2,63],[15,5.2,109.28,46.91,-325,0,3,120.95,61,63],[22,1.0,99.48,28.95,-68,0,10,117.52,17,63]],"2033":[[0,1068477.9,22.12,14.53,-8109747,0,0,55.64,35812317,67],[1,471661.6,24.73,28.56,1806464,1806464,1,62.09,17621297,67],[2,141994.4,19.62,19.05,-80937,0,2,48.15,4050650,67],[4,82870.9,44.87,23.15,-1800121,0,65,78.19,2761614,67],[3,72731.5,30.69,17.13,-986239,0,0,59.69,2109393,67],[5,52879.6,23.91,35.29,601769,601769,4,60.44,1931442,67],[6,34073.9,50.86,22.09,-980307,0,5,62.48,395950,67],[7,9503.1,58.42,31.15,-259151,0,5,72.57,134428,67],[9,1698.9,129.13,52.96,-129406,0,7,123.62,-9359,67],[12,1025.5,54.21,8.76,-46609,0,4,75.04,21359,67],[13,825.3,78.57,33.12,-37511,0,4,83.87,4377,67],[14,142.1,52.56,5.98,-6620,0,9,58.92,904,67],[10,136.6,88.19,12.9,-10282,0,8,76.26,-1630,67],[11,127.1,52.6,37.51,-1919,0,9,63.9,1437,67],[18,75.8,108.43,45.21,-4791,0,6,106.45,-150,67],[17,74.0,89.0,14.64,-5504,0,10,101.94,958,67],[8,53.1,59.12,8.49,-2691,0,6,64.92,308,67],[19,47.3,78.32,1.9,-3618,0,11,94.61,771,68],[20,46.8,171.59,95.42,-3566,0,7,166.09,-258,67],[16,11.8,204.72,128.55,-900,0,7,196.73,-94,67],[21,5.4,74.8,15.99,-316,0,7,72.91,-10,67],[15,5.2,109.28,51.08,-303,0,66,123.35,73,67],[22,1.0,99.48,28.95,-68,0,10,118.3,18,67]],"2034":[[0,1068477.9,22.12,14.53,-8109747,0,0,56.61,36855291,69],[1,471661.6,24.73,28.56,1806464,1806464,1,63.4,18240876,69],[2,141994.4,19.62,19.05,-80937,0,2,48.2,4058170,69],[4,82870.9,44.87,42.69,-180659,0,0,80.01,2912451,69],[3,72731.5,30.69,17.13,-986239,0,0,60.79,2189210,69],[5,52879.6,23.91,35.29,601769,601769,4,60.83,1952427,69],[6,34073.9,50.86,22.09,-980307,0,5,62.7,403349,69],[7,9503.1,58.42,31.15,-259151,0,5,72.84,137075,69],[9,1698.9,129.13,52.96,-129406,0,7,122.31,-11592,69],[12,1025.5,54.21,8.76,-46609,0,4,75.91,22257,69],[13,825.3,78.57,33.12,-37511,0,4,85.33,5579,69],[14,142.1,52.56,5.98,-6620,0,9,57.78,743,69],[10,136.6,88.19,12.9,-10282,0,8,74.22,-1908,69],[11,127.1,52.6,37.51,-1919,0,9,63.29,1359,69],[18,75.8,108.43,45.21,-4791,0,6,106.02,-182,69],[17,74.0,89.0,14.64,-5504,0,10,102.56,1004,69],[8,53.1,59.12,8.49,-2691,0,6,64.05,262,69],[19,47.3,78.32,1.9,-3618,0,11,96.12,843,70],[20,46.8,171.59,95.42,-3566,0,7,164.77,-319,69],[16,11.8,204.72,128.55,-900,0,7,195.49,-109,69],[21,5.4,74.8,15.99,-316,0,7,71.52,-18,69],[15,5.2,109.28,72.35,-192,0,10,125.46,84,69],[22,1.0,99.48,28.95,-68,0,10,119.18,19,69]],"2035":[[0,1068477.9,22.12,14.53,-8109747,0,0,57.58,37887773,73],[1,471661.6,24.73,28.56,1806464,1806464,1,64.59,18799528,73],[2,141994.4,19.62,19.05,-80937,0,2,48.73,4133958,73],[4,82870.9,44.87,42.69,-180659,0,0,81.19,3009802,73],[3,72731.5,30.69,17.13,-986239,0,0,61.76,2260014,73],[5,52879.6,23.91,36.12,645885,645885,71,61.53,1989227,73],[6,34073.9,50.86,22.09,-980307,0,5,63.24,421913,73],[7,9503.1,58.42,31.15,-259151,0,5,73.41,142472,73],[9,1698.9,129.13,52.96,-129406,0,7,121.61,-12771,73],[12,1025.5,54.21,9.42,-45935,0,72,76.8,23168,73],[13,825.3,78.57,33.78,-36969,0,72,86.42,6477,73],[14,142.1,52.56,5.98,-6620,0,9,57.32,677,73],[10,136.6,88.19,12.9,-10282,0,8,73.01,-2074,73],[11,127.1,52.6,37.51,-1919,0,9,63.25,1353,73],[18,75.8,108.43,45.21,-4791,0,6,105.99,-185,73],[17,74.0,89.0,14.64,-5504,0,10,103.34,1062,73],[8,53.1,59.12,8.49,-2691,0,6,63.76,247,73],[19,47.3,78.32,1.9,-3618,0,11,96.75,873,74],[20,46.8,171.59,95.42,-3566,0,7,164.08,-352,73],[16,11.8,204.72,128.55,-900,0,7,194.92,-116,73],[21,5.4,74.8,15.99,-316,0,7,70.77,-22,73],[15,5.2,109.28,72.35,-192,0,10,126.7,91,73],[22,1.0,99.48,28.95,-68,0,10,120.17,20,73]],"2036":[[0,1068477.9,22.12,14.57,-8067607,0,75,58.73,39113009,76],[1,471661.6,24.73,28.56,1806464,1806464,1,65.91,19425176,76],[2,141994.4,19.62,19.05,-80937,0,2,49.35,4222169,76],[4,82870.9,44.87,43.51,-113036,0,75,82.51,3119408,76],[3,72731.5,30.69,17.71,-943904,0,75,62.92,2343946,76],[5,52879.6,23.91,39.42,820162,820162,1,62.28,2029134,76],[6,34073.9,50.86,22.09,-980307,0,5,63.93,445328,76],[7,9503.1,58.42,31.15,-259151,0,5,74.13,149296,76],[9,1698.9,129.13,52.96,-129406,0,7,120.77,-14197,76],[12,1025.5,54.21,12.01,-43276,0,22,77.69,24081,76],[13,825.3,78.57,36.37,-34829,0,22,87.57,7430,76],[14,142.1,52.56,5.98,-6620,0,9,56.82,606,76],[10,136.6,88.19,12.9,-10282,0,8,71.65,-2258,76],[11,127.1,52.6,37.51,-1919,0,9,63.23,1352,76],[18,75.8,108.43,45.21,-4791,0,6,105.88,-193,76],[17,74.0,89.0,14.64,-5504,0,10,104.13,1120,76],[8,53.1,59.12,8.49,-2691,0,6,63.4,228,76],[19,47.3,78.32,1.9,-3618,0,11,97.45,906,77],[20,46.8,171.59,95.42,-3566,0,7,163.24,-391,76],[16,11.8,204.72,128.55,-900,0,7,194.23,-124,76],[21,5.4,74.8,15.99,-316,0,7,69.88,-26,76],[15,5.2,109.28,72.35,-192,0,10,128.06,98,76],[22,1.0,99.48,28.95,-68,0,10,121.19,21,76]],"2037":[[0,1068477.9,22.12,14.82,-7799889,0,1,60.02,40491527,79],[1,471661.6,24.73,28.56,1806464,1806464,1,67.35,20102593,79],[2,141994.4,19.62,19.88,37097,37097,78,50.07,4323192,79],[4,82870.9,44.87,48.69,316567,316567,1,83.93,3236626,79],[3,72731.5,30.69,21.41,-674949,0,1,64.21,2437895,79],[5,52879.6,23.91,39.42,820162,820162,1,63.1,2072188,79],[6,34073.9,50.86,22.09,-980307,0,5,64.73,472717,79],[7,9503.1,58.42,31.15,-259151,0,5,74.97,157260,79],[9,1698.9,129.13,52.96,-129406,0,7,119.84,-15788,79],[12,1025.5,54.21,12.01,-43276,0,22,78.57,24984,79],[13,825.3,78.57,36.37,-34829,0,22,88.78,8425,79],[14,142.1,52.56,5.98,-6620,0,9,56.34,537,79],[10,136.6,88.19,12.9,-10282,0,8,70.22,-2454,79],[11,127.1,52.6,37.51,-1919,0,9,63.28,1358,79],[18,75.8,108.43,45.21,-4791,0,6,105.72,-206,79],[17,74.0,89.0,14.64,-5504,0,10,104.91,1178,79],[8,53.1,59.12,8.49,-2691,0,6,63.0,206,79],[19,47.3,78.32,1.9,-3618,0,11,98.17,940,80],[20,46.8,171.59,95.42,-3566,0,7,162.3,-435,79],[16,11.8,204.72,128.55,-900,0,7,193.47,-133,79],[21,5.4,74.8,15.99,-316,0,7,68.91,-32,79],[15,5.2,109.28,72.35,-192,0,10,129.5,105,79],[22,1.0,99.48,28.95,-68,0,10,122.22,22,79]],"2038":[[0,1068477.9,22.12,14.82,-7799889,0,1,61.2,41757584,81],[1,471661.6,24.73,28.56,1806464,1806464,1,68.78,20774687,81],[2,141994.4,19.62,20.48,122115,122115,1,50.74,4418192,81],[4,82870.9,44.87,48.69,316567,316567,1,85.3,3350385,81],[3,72731.5,30.69,21.41,-674949,0,1,65.4,2524326,81],[5,52879.6,23.91,39.42,820162,820162,1,63.95,2117048,81],[6,34073.9,50.86,22.09,-980307,0,5,65.42,496274,81],[7,9503.1,58.42,31.15,-259151,0,5,75.68,164060,81],[9,1698.9,129.13,52.96,-129406,0,7,118.99,-17222,81],[12,1025.5,54.21,12.01,-43276,0,22,79.6,26033,81],[13,825.3,78.57,36.37,-34829,0,22,90.08,9496,81],[14,142.1,52.56,5.98,-6620,0,9,55.82,464,81],[10,136.6,88.19,12.9,-10282,0,8,68.76,-2653,81],[11,127.1,52.6,37.51,-1919,0,9,63.27,1357,81],[18,75.8,108.43,45.21,-4791,0,6,105.73,-205,81],[17,74.0,89.0,14.64,-5504,0,10,105.9,1251,81],[8,53.1,59.12,8.49,-2691,0,6,62.69,190,81],[19,47.3,78.32,1.9,-3618,0,11,98.84,972,82],[20,46.8,171.59,95.42,-3566,0,7,161.46,-474,81],[16,11.8,204.72,128.55,-900,0,7,192.84,-140,81],[21,5.4,74.8,15.99,-316,0,7,68.01,-36,81],[15,5.2,109.28,72.35,-192,0,10,130.99,113,81],[22,1.0,99.48,28.95,-68,0,10,123.44,23,81]],"2039":[[0,1068477.9,22.12,14.82,-7799889,0,1,62.56,43204799,84],[1,471661.6,24.73,28.56,1806464,1806464,1,70.42,21550422,84],[2,141994.4,19.62,20.48,122115,122115,1,51.5,4526174,84],[4,82870.9,44.87,48.69,316567,316567,1,86.88,3481779,84],[3,72731.5,30.69,21.41,-674949,0,1,66.76,2623250,84],[5,52879.6,23.91,39.42,820162,820162,1,64.92,2168840,84],[6,34073.9,50.86,22.09,-980307,0,5,66.21,522910,84],[7,9503.1,58.42,31.15,-259151,0,5,76.49,171747,84],[9,1698.9,129.13,52.96,-129406,0,7,118.03,-18865,84],[12,1025.5,54.21,19.82,-35266,0,83,80.8,27268,84],[13,825.3,78.57,43.0,-29356,0,83,91.59,10744,84],[14,142.1,52.56,5.98,-6620,0,9,55.22,378,84],[10,136.6,88.19,12.9,-10282,0,8,67.07,-2884,84],[11,127.1,52.6,37.51,-1919,0,9,63.25,1354,84],[18,75.8,108.43,45.21,-4791,0,6,105.76,-203,84],[17,74.0,89.0,14.64,-5504,0,10,107.07,1337,84],[8,53.1,59.12,8.49,-2691,0,6,62.33,171,84],[19,47.3,78.32,1.9,-3618,0,11,99.61,1008,85],[20,46.8,171.59,95.42,-3566,0,7,160.49,-520,84],[16,11.8,204.72,128.55,-900,0,7,192.13,-149,84],[21,5.4,74.8,15.99,-316,0,7,66.97,-42,84],[15,5.2,109.28,72.35,-192,0,10,132.73,122,84],[22,1.0,99.48,28.95,-68,0,10,124.88,25,84]]}};
+// Q2 rows (split b, proximity; all waste types): [municipality, closed destination, tons, miles today, miles new, incr ton-miles, new destination]
+var Q2 = {"S1":{"2029":[[0,86,250.8,36.64,15.2,-5378,5]],"2030":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2]],"2031":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1]],"2032":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1]],"2033":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,11.44,-175943,1]],"2034":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,31.91,785800,5],[2,87,22319.3,22.07,31.51,210695,9],[3,87,10872.3,10.8,39.01,306707,4],[4,87,8924.2,2.69,35.56,293338,5],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,37.45,165174,9],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,33.65,121697,5],[9,87,5660.5,23.69,31.88,46359,9],[10,87,5117.0,26.35,32.58,31879,9],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,37.45,-168,9],[13,89,18860.5,8.61,25.37,316103,5],[12,89,8974.8,10.01,22.4,111198,5],[14,89,8159.9,21.83,34.9,106650,5],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,31.91,37602,5],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,37.58,5073,9],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,22.4,-142272,5],[1,91,97043.5,20.28,31.91,1128616,5],[12,91,58743.7,11.44,22.4,643831,5],[20,91,49779.8,18.73,24.6,292207,5],[21,91,26256.2,11.78,24.67,338443,5],[22,91,11581.8,22.6,20.17,-28144,5],[23,91,11378.4,22.39,23.81,16157,5],[24,91,2895.5,25.16,24.75,-1187,5],[25,91,1693.8,30.64,32.3,2812,9]],"2035":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,31.91,785800,5],[2,87,22319.3,22.07,31.51,210695,9],[3,87,10872.3,10.8,43.49,355415,5],[4,87,8924.2,2.69,35.56,293338,5],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,37.45,165174,9],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,33.65,121697,5],[9,87,5660.5,23.69,31.88,46359,9],[10,87,5117.0,26.35,32.58,31879,9],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,37.45,-168,9],[13,89,18860.5,8.61,25.37,316103,5],[12,89,8974.8,10.01,22.4,111198,5],[14,89,8159.9,21.83,34.9,106650,5],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,31.91,37602,5],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,37.58,5073,9],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,22.4,-142272,5],[1,91,97043.5,20.28,31.91,1128616,5],[12,91,58743.7,11.44,22.4,643831,5],[20,91,49779.8,18.73,24.6,292207,5],[21,91,26256.2,11.78,24.67,338443,5],[22,91,11581.8,22.6,20.17,-28144,5],[23,91,11378.4,22.39,23.81,16157,5],[24,91,2895.5,25.16,24.75,-1187,5],[25,91,1693.8,30.64,32.3,2812,9],[9,92,58.5,48.67,31.88,-981,9]],"2036":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,31.91,785800,5],[2,87,22319.3,22.07,31.51,210695,9],[3,87,10872.3,10.8,43.49,355415,5],[4,87,8924.2,2.69,35.56,293338,5],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,37.45,165174,9],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,33.65,121697,5],[9,87,5660.5,23.69,31.88,46359,9],[10,87,5117.0,26.35,32.58,31879,9],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,37.45,-168,9],[13,89,18860.5,8.61,25.37,316103,5],[12,89,8974.8,10.01,22.4,111198,5],[14,89,8159.9,21.83,34.9,106650,5],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,31.91,37602,5],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,37.58,5073,9],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,22.4,-142272,5],[1,91,97043.5,20.28,31.91,1128616,5],[12,91,58743.7,11.44,22.4,643831,5],[20,91,49779.8,18.73,24.6,292207,5],[21,91,26256.2,11.78,24.67,338443,5],[22,91,11581.8,22.6,20.17,-28144,5],[23,91,11378.4,22.39,23.81,16157,5],[24,91,2895.5,25.16,24.75,-1187,5],[25,91,1693.8,30.64,32.3,2812,9],[9,92,58.5,48.67,31.88,-981,9],[0,93,796.0,27.76,15.2,-9998,5]],"2037":[[0,86,250.8,36.64,76.15,9910,22],[1,87,57567.8,18.26,60.46,2429359,22],[2,87,22319.3,22.07,64.27,941876,22],[3,87,10872.3,10.8,52.69,455440,22],[4,87,8924.2,2.69,57.61,490116,22],[5,87,8514.7,23.85,53.42,251780,6],[6,87,8350.6,17.67,57.43,332018,22],[7,87,6951.9,31.16,58.77,191942,8],[8,87,5942.2,13.17,61.48,287070,22],[9,87,5660.5,23.69,58.0,194210,6],[10,87,5117.0,26.35,68.55,215936,22],[11,87,1774.0,34.06,55.14,37395,8],[6,88,10.3,53.77,57.43,38,22],[13,89,18860.5,8.61,67.03,1101834,22],[12,89,8974.8,10.01,71.76,554193,22],[14,89,8159.9,21.83,69.42,388331,22],[15,89,3292.2,40.05,63.39,76840,8],[0,89,3153.6,23.41,76.15,166318,22],[1,89,2879.2,18.85,60.46,119804,22],[16,89,2590.3,34.67,66.99,83718,8],[17,89,2310.5,36.75,61.16,56400,8],[18,89,2053.7,35.11,73.79,79435,8],[19,90,9006.8,72.61,76.87,38369,22],[12,90,3072.2,68.71,71.76,9370,22],[1,91,97043.5,20.28,60.46,3899207,22],[12,91,58743.7,11.44,71.76,3543420,22],[20,91,49779.8,18.73,67.48,2426766,22],[21,91,26256.2,11.78,67.31,1458010,22],[22,91,11581.8,22.6,73.9,594149,22],[23,91,11378.4,22.39,68.12,520334,22],[24,91,2895.5,25.16,76.47,148566,22],[25,91,1693.8,30.64,68.52,64161,8],[9,92,58.5,48.67,58.0,545,6],[0,93,796.0,27.76,76.15,38520,22],[0,94,714.4,15.2,76.15,43541,22],[11,95,1355.3,18.93,55.14,49076,8]],"2038":[[0,86,250.8,36.64,84.79,12077,29],[1,87,57567.8,18.26,69.11,2927320,29],[2,87,22319.3,22.07,67.72,1018878,8],[3,87,10872.3,10.8,61.33,549377,29],[4,87,8924.2,2.69,66.25,567221,29],[5,87,8514.7,23.85,67.64,372859,8],[6,87,8350.6,17.67,66.07,404167,29],[7,87,6951.9,31.16,58.77,191942,8],[8,87,5942.2,13.17,70.12,338411,29],[9,87,5660.5,23.69,68.1,251381,8],[10,87,5117.0,26.35,68.79,217164,8],[11,87,1774.0,34.06,55.14,37395,8],[6,88,10.3,53.77,66.07,127,29],[13,89,18860.5,8.61,75.68,1264977,29],[12,89,8974.8,10.01,80.4,631735,29],[14,89,8159.9,21.83,73.6,422440,8],[15,89,3292.2,40.05,63.39,76840,8],[0,89,3153.6,23.41,84.79,193565,29],[1,89,2879.2,18.85,69.11,144709,29],[16,89,2590.3,34.67,66.99,83718,8],[17,89,2310.5,36.75,61.16,56400,8],[18,89,2053.7,35.11,73.79,79435,8],[19,90,9006.8,72.61,85.51,116188,29],[12,90,3072.2,68.71,80.4,35914,29],[1,91,97043.5,20.28,69.11,4738634,29],[12,91,58743.7,11.44,80.4,4050965,29],[20,91,49779.8,18.73,76.12,2856863,29],[21,91,26256.2,11.78,75.95,1684864,29],[22,91,11581.8,22.6,82.55,694332,29],[23,91,11378.4,22.39,76.77,618757,29],[24,91,2895.5,25.16,80.35,159801,8],[25,91,1693.8,30.64,68.52,64161,8],[9,92,58.5,48.67,68.1,1136,8],[0,93,796.0,27.76,84.79,45398,29],[0,94,714.4,15.2,84.79,49713,29],[11,95,1355.3,18.93,55.14,49076,8],[26,96,1639.7,56.32,61.45,8412,8],[11,96,1081.0,65.22,55.14,-10897,8],[26,97,1735.1,46.29,61.45,26304,8],[26,98,2.6,58.98,61.45,6,8]],"2039":[[0,86,250.8,36.64,87.89,12855,8],[1,87,57567.8,18.26,73.31,3169105,8],[2,87,22319.3,22.07,67.72,1018878,8],[3,87,10872.3,10.8,70.89,653316,10],[4,87,8924.2,2.69,75.82,652625,10],[5,87,8514.7,23.85,67.64,372859,8],[6,87,8350.6,17.67,73.66,467548,8],[7,87,6951.9,31.16,58.77,191942,8],[8,87,5942.2,13.17,78.72,389514,8],[9,87,5660.5,23.69,68.1,251381,8],[10,87,5117.0,26.35,68.79,217164,8],[11,87,1774.0,34.06,55.14,37395,8],[6,88,10.3,53.77,73.66,205,8],[13,89,18860.5,8.61,84.27,1426989,8],[12,89,8974.8,10.01,83.3,657762,8],[14,89,8159.9,21.83,73.6,422440,8],[15,89,3292.2,40.05,63.39,76840,8],[0,89,3153.6,23.41,87.89,203341,8],[1,89,2879.2,18.85,73.31,156802,8],[16,89,2590.3,34.67,66.99,83718,8],[17,89,2310.5,36.75,61.16,56400,8],[18,89,2053.7,35.11,73.79,79435,8],[19,90,9006.8,72.61,88.64,144379,8],[12,90,3072.2,68.71,83.3,44823,8],[1,91,97043.5,20.28,73.31,5146216,8],[12,91,58743.7,11.44,83.3,4221322,8],[20,91,49779.8,18.73,78.04,2952440,8],[21,91,26256.2,11.78,82.36,1853166,8],[22,91,11581.8,22.6,85.65,730235,8],[23,91,11378.4,22.39,77.74,629794,8],[24,91,2895.5,25.16,80.35,159801,8],[25,91,1693.8,30.64,68.52,64161,8],[9,92,58.5,48.67,68.1,1136,8],[0,93,796.0,27.76,87.89,47866,8],[0,94,714.4,15.2,87.89,51928,8],[11,95,1355.3,18.93,55.14,49076,8],[26,96,1639.7,56.32,61.45,8412,8],[11,96,1081.0,65.22,55.14,-10897,8],[26,97,1735.1,46.29,61.45,26304,8],[26,98,2.6,58.98,61.45,6,8],[9,99,3.4,70.99,68.1,-10,8]]},"S2":{"2029":[[0,86,155.9,36.64,15.2,-3343,5]],"2030":[[0,86,250.8,36.64,15.2,-5378,5],[6,88,3.9,53.77,17.67,-141,100]],"2031":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,44436.6,18.26,18.85,26218,2],[2,87,17228.3,22.07,24.96,49790,2],[3,87,8392.3,10.8,26.0,127563,2],[4,87,6888.6,2.69,20.43,122203,1],[5,87,6572.5,23.85,31.43,49820,9],[6,87,6445.8,17.67,28.05,66907,2],[7,87,5366.2,31.16,22.56,-46149,9],[8,87,4586.8,13.17,16.21,13944,2],[9,87,4369.3,23.69,28.02,18919,2],[10,87,3949.8,26.35,29.24,11415,2],[11,87,1369.3,34.06,18.93,-20718,9],[6,88,10.3,53.77,25.68,-289,101]],"2032":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2]],"2033":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2]],"2034":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2],[9,92,16.1,48.67,28.02,-332,2]],"2035":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.96,40328,45],[2,87,22319.3,22.07,25.07,66970,45],[3,87,10872.3,10.8,26.11,166410,45],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.16,87570,45],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.4,19171,45],[9,87,5660.5,23.69,28.13,25135,45],[10,87,5117.0,26.35,29.35,15354,45],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.16,-264,45],[13,89,1457.9,8.61,10.2,2318,1],[12,89,693.8,10.01,11.44,992,1],[14,89,630.8,21.83,23.27,908,1],[15,89,254.5,40.05,25.46,-3713,9],[0,89,243.8,23.41,15.2,-2001,5],[1,89,222.6,18.85,20.28,318,1],[16,89,200.2,34.67,30.78,-779,9],[17,89,178.6,36.75,24.95,-2108,9],[18,89,158.8,35.11,36.54,227,1],[9,92,58.5,48.67,28.13,-1201,45],[0,93,314.4,27.76,15.2,-3949,5]],"2036":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1],[9,92,58.5,48.67,29.45,-1123,1],[0,93,796.0,27.76,15.2,-9998,5],[26,98,0.0,58.98,25.24,-1,9]],"2037":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1],[9,92,58.5,48.67,29.45,-1123,1],[0,93,796.0,27.76,15.2,-9998,5],[26,98,2.6,58.98,25.24,-88,9]],"2038":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,25.53,418639,53],[2,87,22319.3,22.07,28.7,148026,102],[3,87,10872.3,10.8,34.65,259302,53],[4,87,8924.2,2.69,27.26,219291,53],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,33.05,128447,102],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,25.41,72718,53],[9,87,5660.5,23.69,30.55,38816,102],[10,87,5117.0,26.35,31.53,26519,102],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,33.05,-213,102],[13,89,18860.5,8.61,17.05,159198,53],[12,89,8974.8,10.01,16.39,57255,53],[14,89,8159.9,21.83,28.52,54607,53],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,25.53,19239,53],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,37.01,3901,102],[1,91,43824.8,20.28,31.91,509683,5],[12,91,26528.7,11.44,22.4,290754,5],[20,91,22480.6,18.73,24.6,131961,5],[21,91,11857.3,11.78,24.67,152841,5],[22,91,5230.4,22.6,20.17,-12710,5],[23,91,5138.5,22.39,23.81,7297,5],[24,91,1307.6,25.16,24.75,-536,5],[25,91,764.9,30.64,32.3,1270,9],[9,92,58.5,48.67,30.55,-1059,102],[0,93,796.0,27.76,15.2,-9998,5],[26,98,2.6,58.98,25.24,-88,9]],"2039":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,31.91,785800,5],[2,87,22319.3,22.07,31.51,210695,9],[3,87,10872.3,10.8,43.49,355415,5],[4,87,8924.2,2.69,35.56,293338,5],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,37.45,165174,9],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,33.65,121697,5],[9,87,5660.5,23.69,31.88,46359,9],[10,87,5117.0,26.35,32.58,31879,9],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,37.45,-168,9],[13,89,18860.5,8.61,25.37,316103,5],[12,89,8974.8,10.01,22.4,111198,5],[14,89,8159.9,21.83,34.9,106650,5],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,31.91,37602,5],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,37.58,5073,9],[1,91,97043.5,20.28,31.91,1128616,5],[12,91,58743.7,11.44,22.4,643831,5],[20,91,49779.8,18.73,24.6,292207,5],[21,91,26256.2,11.78,24.67,338443,5],[22,91,11581.8,22.6,20.17,-28144,5],[23,91,11378.4,22.39,23.81,16157,5],[24,91,2895.5,25.16,24.75,-1187,5],[25,91,1693.8,30.64,32.3,2812,9],[9,92,58.5,48.67,31.88,-981,9],[0,93,796.0,27.76,15.2,-9998,5],[26,98,2.6,58.98,25.24,-88,9]]},"S3":{"2029":[[0,86,155.9,36.64,15.2,-3343,5]],"2030":[[0,86,250.8,36.64,15.2,-5378,5],[6,88,3.8,53.77,17.67,-138,100]],"2031":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,49427.7,18.26,18.85,29162,2],[2,87,19163.4,22.07,24.96,55382,2],[3,87,9334.9,10.8,26.0,141891,2],[4,87,7662.3,2.69,20.43,135929,1],[5,87,7310.7,23.85,31.43,55415,9],[6,87,7169.8,17.67,28.05,74422,2],[7,87,5968.9,31.16,22.56,-51333,9],[8,87,5102.0,13.17,16.21,15510,2],[9,87,4860.1,23.69,28.02,21044,2],[10,87,4393.4,26.35,29.24,12697,2],[11,87,1523.1,34.06,18.93,-23045,9],[6,88,10.3,53.77,26.58,-280,103]],"2032":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2]],"2033":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2],[19,90,1475.3,72.61,13.02,-87914,5],[12,90,503.2,68.71,10.01,-29539,2]],"2034":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,10.01,-180336,2]],"2035":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,10.01,-180336,2],[9,92,11.8,48.67,28.02,-244,2]],"2036":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,18.85,33965,2],[2,87,22319.3,22.07,24.96,64503,2],[3,87,10872.3,10.8,26.0,165259,2],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.05,86679,2],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,16.21,18064,2],[9,87,5660.5,23.69,28.02,24510,2],[10,87,5117.0,26.35,29.24,14788,2],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.05,-265,2],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,10.01,-180336,2],[9,92,58.5,48.67,28.02,-1207,2],[0,93,108.3,27.76,15.2,-1360,5]],"2037":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,19.68,81819,78],[2,87,22319.3,22.07,25.79,83056,78],[3,87,10872.3,10.8,26.8,173917,78],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,28.85,93378,78],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,17.61,26389,78],[9,87,5660.5,23.69,28.85,29215,78],[10,87,5117.0,26.35,30.07,19042,78],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,28.85,-256,78],[13,89,10963.6,8.61,10.2,17432,1],[12,89,5217.1,10.01,11.44,7460,1],[14,89,4743.4,21.83,23.27,6830,1],[15,89,1913.8,40.05,25.46,-27922,9],[0,89,1833.2,23.41,15.2,-15050,5],[1,89,1673.7,18.85,20.28,2393,1],[16,89,1505.7,34.67,30.78,-5857,9],[17,89,1343.1,36.75,24.95,-15849,9],[18,89,1193.8,35.11,36.54,1707,1],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,10.84,-177783,78],[9,92,58.5,48.67,28.85,-1158,78],[0,93,796.0,27.76,15.2,-9998,5]],"2038":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,11.44,-175943,1],[9,92,58.5,48.67,29.45,-1123,1],[0,93,796.0,27.76,15.2,-9998,5]],"2039":[[0,86,250.8,36.64,15.2,-5378,5],[1,87,57567.8,18.26,20.28,116287,1],[2,87,22319.3,22.07,26.39,96420,1],[3,87,10872.3,10.8,27.37,180154,1],[4,87,8924.2,2.69,20.43,158315,1],[5,87,8514.7,23.85,31.43,64542,9],[6,87,8350.6,17.67,29.43,98203,1],[7,87,6951.9,31.16,22.56,-59786,9],[8,87,5942.2,13.17,18.62,32385,1],[9,87,5660.5,23.69,29.45,32604,1],[10,87,5117.0,26.35,30.67,22105,1],[11,87,1774.0,34.06,18.93,-26840,9],[6,88,10.3,53.77,29.43,-250,1],[13,89,18860.5,8.61,10.2,29988,1],[12,89,8974.8,10.01,11.44,12834,1],[14,89,8159.9,21.83,23.27,11750,1],[15,89,3292.2,40.05,25.46,-48033,9],[0,89,3153.6,23.41,15.2,-25891,5],[1,89,2879.2,18.85,20.28,4117,1],[16,89,2590.3,34.67,30.78,-10076,9],[17,89,2310.5,36.75,24.95,-27264,9],[18,89,2053.7,35.11,36.54,2937,1],[19,90,9006.8,72.61,13.02,-536717,5],[12,90,3072.2,68.71,11.44,-175943,1],[9,92,58.5,48.67,29.45,-1123,1],[0,93,796.0,27.76,15.2,-9998,5],[26,98,2.5,58.98,25.24,-84,9]]}};
+var AHOPEN = {"S1":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":0.0,"2031":0.0,"2032":0.0,"2033":0.0,"2034":0.0,"2035":0.0,"2036":0.0,"2037":0.0,"2038":0.0,"2039":0.0},"S2":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":1.0,"2031":0.2281,"2032":0.0,"2033":0.0,"2034":0.0,"2035":0.0,"2036":0.0,"2037":0.0,"2038":0.0,"2039":0.0},"S3":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":1.0,"2031":0.1414,"2032":0.0,"2033":0.0,"2034":0.0,"2035":0.0,"2036":0.0,"2037":0.0,"2038":0.0,"2039":0.0}};
+var WMOPEN = {"S1":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":1.0,"2031":1.0,"2032":1.0,"2033":1.0,"2034":0.0,"2035":0.0,"2036":0.0,"2037":0.0,"2038":0.0,"2039":0.0},"S2":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":1.0,"2031":1.0,"2032":1.0,"2033":1.0,"2034":1.0,"2035":1.0,"2036":1.0,"2037":1.0,"2038":0.5484,"2039":0.0},"S3":{"2027":1.0,"2028":1.0,"2029":1.0,"2030":1.0,"2031":1.0,"2032":1.0,"2033":1.0,"2034":1.0,"2035":1.0,"2036":1.0,"2037":1.0,"2038":1.0,"2039":1.0}};
+// Closure sequence per scenario: [landfill, closure fiscal year (null = after FY2039), open fraction in that year, type, county]
+var CLOSE = {"S1":[["Oakland Heights",2026,null,"II","Oakland"],["Vienna Junction",2029,0.0,"II","Monroe"],["Arbor Hills",2030,0.0,"II","Washtenaw"],["Eagle Valley",2030,0.0,"II","Oakland"],["Sauk Trail Hills",2031,0.0,"II","Wayne"],["Pine Tree Acres",2033,0.0,"II","Macomb"],["Woodland Meadows",2034,0.0,"II","Wayne"],["Citizens Disposal",2035,0.0,"II","Genesee"],["Riverview Land Preserve",2036,0.0,"II","Wayne"],["Carleton Farms",2037,0.0,"II","Wayne"],["Matlin Road",2037,0.0,"III","Monroe"],["McGill Road",2037,0.0,"II","Jackson"],["Granger Grand River",2038,0.0,"II","Clinton"],["Granger Wood Street",2038,0.0,"II","Ingham"],["Liberty Environmentalists",2038,0.0,"III","Jackson"],["Venice Park",2038,0.0,"II","Shiawassee"],["Brent Run",2039,0.0,"II","Genesee"],["C and C Expanded",2040,null,"II","Calhoun"],["Peoples Landfill",2040,null,"II","Saginaw"],["Smiths Creek Landfill",2041,null,"II","St. Clair"]],"S2":[["Oakland Heights",2026,null,"II","Oakland"],["Vienna Junction",2029,0.3783,"II","Monroe"],["Eagle Valley",2030,0.6207,"II","Oakland"],["Arbor Hills",2031,0.2281,"II","Washtenaw"],["Citizens Disposal",2034,0.725,"II","Genesee"],["Riverview Land Preserve",2035,0.605,"II","Wayne"],["Sauk Trail Hills",2035,0.9227,"II","Wayne"],["Venice Park",2036,0.9858,"II","Shiawassee"],["Peoples Landfill",2038,0.3952,"II","Saginaw"],["Woodland Meadows",2038,0.5484,"II","Wayne"],["Brent Run",2040,null,"II","Genesee"],["Granger Grand River",2041,null,"II","Clinton"],["Matlin Road",2041,null,"III","Monroe"],["McGill Road",2041,null,"II","Jackson"],["Pine Tree Acres",2041,null,"II","Macomb"],["Liberty Environmentalists",2042,null,"III","Jackson"],["Granger Wood Street",2043,null,"II","Ingham"],["C and C Expanded",2047,null,"II","Calhoun"],["Carleton Farms",2047,null,"II","Wayne"],["Smiths Creek Landfill",null,null,"II","St. Clair"]],"S3":[["Oakland Heights",2026,null,"II","Oakland"],["Vienna Junction",2029,0.3783,"II","Monroe"],["Eagle Valley",2030,0.6279,"II","Oakland"],["Arbor Hills",2031,0.1414,"II","Washtenaw"],["Pine Tree Acres",2033,0.8362,"II","Macomb"],["Citizens Disposal",2035,0.798,"II","Genesee"],["Riverview Land Preserve",2036,0.864,"II","Wayne"],["Sauk Trail Hills",2037,0.4187,"II","Wayne"],["Venice Park",2039,0.0487,"II","Shiawassee"],["Matlin Road",2041,null,"III","Monroe"],["Peoples Landfill",2041,null,"II","Saginaw"],["Woodland Meadows",2041,null,"II","Wayne"],["Liberty Environmentalists",2042,null,"III","Jackson"],["Brent Run",2043,null,"II","Genesee"],["McGill Road",2049,null,"II","Jackson"],["Granger Grand River",2050,null,"II","Clinton"],["Carleton Farms",2056,null,"II","Wayne"],["Granger Wood Street",2057,null,"II","Ingham"],["C and C Expanded",null,null,"II","Calhoun"],["Smiths Creek Landfill",null,null,"II","St. Clair"]]};
+// Self-test targets: the analysis folder's new-landfill-emissions.csv (default case) and emissions-comparison.md (S1 trucking totals).
+var EXPECT = {"co2e_gwp100":{"2030":0.0,"2031":13894.5,"2032":27244.3,"2033":40070.5,"2034":52393.9,"2035":64234.0,"2036":75609.9,"2037":86539.7,"2038":97041.0,"2039":107130.5},"trucking_S1_2030_2039":{"q2_ahwm":13676,"q2_all":15072,"q1_added":59190,"q1_prop":169632},"default_w3039_gwp100":564158.3};
+</script>
+
+<script id="model">
+// Model: first-order decay gas model (LandGEM convention of EGLE's Arbor Hills workbook; 40 CFR 98 Eq. HH-1 alternatives),
+// capture, oxidation, destruction slip, NMOC, and the trucking factor. Pure functions; no DOM. Ported from the
+// analysis script build_emissions.py (2026-12-02) and checked against its CSV (see the self-test at the end of the page).
+var M = (function () {
+  var MG = 0.90718474;            // metric tonnes per short ton
+  var RHO_CH4 = 0.6672;           // kg CH4 per m3 (LandGEM-implied)
+  var RHO_HEX = 3.584;            // kg hexane per m3 (LandGEM-implied)
+  var CO2_PER_CH4 = 44.01 / 16.04;
+  var INTAKE = 1938469;           // short tons/yr, Arbor Hills FY2026, EGLE WDS
+  var WASH = 450142;              // short tons/yr, Washtenaw County, EGLE FY2025 Table 13
+  var MIX_MSW = 0.463, MIX_CD = 0.110;   // GFL/CEC response Table 2, 2020-2026 averages
+  var DE = 0.99, NMOC_CONTROL = 0.98, NSPS_MG = 34.0, NMOC_PPMV = 403;
+  var CAP_CY = {gfl_filed: 20.6e6, A1: 47.2e6, A2: 50.1e6, B1: 63.4e6, B2: 79.3e6};
+  var SIZE = {
+    gfl_filed: {label: 'GFL filed design, 20.6 million CY', src: 'JPA HQA-WX1H-7R9J4 Additional Info p.17; July 8 and Sep 9, 2026 MMPC decks'},
+    A1: {label: 'A.1 Six Mile stays, filed-design height: 47.2 million CY', src: 'Nov 17, 2026 MMPC footprint handout'},
+    A2: {label: 'A.2 Six Mile stays, tallest mound: 50.1 million CY', src: 'Nov 17, 2026 MMPC footprint handout'},
+    B1: {label: 'B.1 Six Mile closed, filed-design height: 63.4 million CY', src: 'Nov 17, 2026 MMPC footprint handout'},
+    B2: {label: 'B.2 Six Mile closed, tallest mound: 79.3 million CY', src: 'Nov 17, 2026 MMPC footprint handout'},
+    wash10: {label: "Sized for 10 years of Washtenaw's waste (4.5 million tons)", src: 'EGLE FY2025 Table 13: 450,142 tons/yr'},
+    wash20: {label: "Sized for 20 years of Washtenaw's waste (9.0 million tons)", src: 'EGLE FY2025 Table 13: 450,142 tons/yr'}
+  };
+  // tons per cubic yard paired with the MSW share (soil drives both): FY2024 / FY2023-26 median / FY2025
+  var TCY = {'1.01': {msw: 0.37, label: 'FY2024: 1.01 tons per CY, 37% MSW'}, '1.31': {msw: 0.463, label: 'FY2023 to FY2026 median: 1.31 tons per CY, 46.3% MSW'}, '1.66': {msw: 0.39, label: 'FY2025: 1.66 tons per CY, 39% MSW'}};
+  var BASIS = {
+    egle: {label: 'EGLE LandGEM for Arbor Hills (MSW only, k 0.04, Lo 100)', mult: 1},
+    ghgrp120: {label: "GFL's federal (GHGRP) model, low: EGLE x 1.20", mult: 1.20},
+    ghgrp137: {label: "GFL's federal (GHGRP) model, high: EGLE x 1.37", mult: 1.37},
+    hh1mod: {label: '40 CFR 98 HH-1, modified bulk MSW (MSW DOC 0.27 k 0.0655; C&D DOC 0.08 k 0.03)', mult: null},
+    hh1bulk: {label: 'Bound only: HH-1 bulk waste on all tons (DOC 0.17, k 0.067); beyond GFL\'s own filings', mult: null},
+    ap42all: {label: 'Bound only: AP-42 defaults on all tons, soil counted as gas-making; beyond GFL\'s own filings', mult: null}
+  };
+  var CAPTURE_MARKS = [
+    {v: 69.84, label: "69.8% GFL's 2025 HH-3 figure"},
+    {v: 75, label: '75% AP-42 average (default)'},
+    {v: 80.87, label: "80.9% GFL's GHGRP 2023 filing"},
+    {v: 85, label: '85% HH-3 final cover'},
+    {v: 95, label: '95% best case'}
+  ];
+  var GCCS = {never: 'as long as gas is made', nsps: 'ends under the federal removal test (closed, 15+ years, NMOC under 34 Mg/yr)', post30: 'ends 30 years after the last waste'};
+
+  function schedule(capTons, rate, growth, open) {
+    var out = {}, left = capTons, y = open, r = rate;
+    while (left > 1e-6) {
+      var put = Math.min(r, left);
+      out[y] = put; left -= put; y += 1; r *= (1 + growth);
+      if (y > open + 400) break;
+    }
+    return out;
+  }
+  // LandGEM, EGLE workbook convention (ten 0.1-year slices per year): t CH4/yr
+  function landgem(schedMg, k, lo, years) {
+    var s = 0, j;
+    for (j = 0; j < 10; j++) s += Math.exp(-k * j / 10);
+    var out = {}, keys = Object.keys(schedMg).map(Number);
+    years.forEach(function (Y) {
+      var q = 0;
+      keys.forEach(function (a) { if (a < Y) q += k * lo * (schedMg[a] / 10) * Math.exp(-k * (Y - a - 1)) * s; });
+      out[Y] = q * RHO_CH4 / 1000;
+    });
+    return out;
+  }
+  // 40 CFR 98 Equation HH-1 (MCF 1, DOCf 0.5, F 0.5): t CH4/yr
+  function hh1(schedMg, doc, k, years) {
+    var L = doc * 0.5 * 0.5 * 16 / 12, out = {}, keys = Object.keys(schedMg).map(Number);
+    years.forEach(function (Y) {
+      var q = 0;
+      keys.forEach(function (x) { if (x < Y) q += schedMg[x] * L * (Math.exp(-k * (Y - x - 1)) - Math.exp(-k * (Y - x))); });
+      out[Y] = q;
+    });
+    return out;
+  }
+  function scale(sched, f) { var o = {}; for (var y in sched) o[y] = sched[y] * f; return o; }
+  function generation(schedSt, basis, msw, years) {
+    var mg = scale(schedSt, MG), g, y;
+    if (basis === 'egle' || basis === 'ghgrp120' || basis === 'ghgrp137') {
+      g = landgem(scale(mg, msw), 0.04, 100, years);
+      var m = BASIS[basis].mult;
+      if (m !== 1) for (y in g) g[y] *= m;
+      return g;
+    }
+    if (basis === 'ap42all') return landgem(mg, 0.04, 100, years);
+    if (basis === 'hh1bulk') return hh1(mg, 0.17, 0.067, years);
+    if (basis === 'hh1mod') {
+      var cd = MIX_CD * msw / MIX_MSW;
+      var a = hh1(scale(mg, msw), 0.27, (0.033 + 0.098) / 2, years), b = hh1(scale(mg, cd), 0.08, (0.02 + 0.04) / 2, years);
+      g = {}; years.forEach(function (Y) { g[Y] = a[Y] + b[Y]; });
+      return g;
+    }
+    throw new Error('basis ' + basis);
+  }
+  function nmocGen(ch4t, ppmv) {  // Mg NMOC carried by the landfill gas (LFG = 2 x CH4 by volume)
+    var lfg = ch4t * 1000 / RHO_CH4 / 0.5;
+    return lfg * ppmv * 1e-6 * RHO_HEX / 1000;
+  }
+  // state: {size, open, waste ('ah'|'wash'), growth, tcy ('1.01'|'1.31'|'1.66'), basis, capture (0-1), ox (0.10|0.25), gccs, gwp (28|84)}
+  function runLandfill(st) {
+    var tcy = +st.tcy, msw = TCY[st.tcy].msw;
+    var rate = st.waste === 'wash' ? WASH : INTAKE;
+    var capTons = st.size === 'wash10' ? WASH * 10 : st.size === 'wash20' ? WASH * 20 : CAP_CY[st.size] * tcy;
+    var sched = schedule(capTons, rate, st.growth, st.open), ppmv = st.nmoc || NMOC_PPMV;
+    var fillYears = Object.keys(sched).map(Number), close = Math.max.apply(null, fillYears);
+    var end = Math.max(2300, close + 160), years = [], y;
+    for (y = st.open; y <= end; y++) years.push(y);
+    var gen = generation(sched, st.basis, msw, years);
+    var shut = st.gccs === 'post30' ? close + 30 : null, shutFound = shut;
+    var rows = [], peak = 0, peakYear = st.open, tot = 0;
+    years.forEach(function (Y) {
+      var g = gen[Y];
+      if (st.gccs === 'nsps' && shutFound === null && Y > close && Y - st.open >= 15 && nmocGen(g, ppmv) < NSPS_MG) shutFound = Y;
+      var on = shutFound === null || Y < shutFound;
+      var c = on ? st.capture : 0;
+      var cap = g * c, emit = (g - cap) * (1 - st.ox) + cap * (1 - DE);
+      var nmg = nmocGen(g, ppmv), nm = nmg * (1 - c) + nmg * c * (1 - NMOC_CONTROL);
+      var t = sched[Y] || 0; tot += t;
+      if (g > peak) { peak = g; peakYear = Y; }
+      rows.push({year: Y, tons: t, gen: g, cap: cap, emit: emit, co2e: emit * st.gwp, nmoc: nm, bio: cap * CO2_PER_CH4 * 2});
+    });
+    // lifetime cutoff for display: max(2100, first post-peak year with generation under 1% of peak)
+    var cut = years[years.length - 1];
+    for (var i = 0; i < rows.length; i++) if (rows[i].year > peakYear && rows[i].gen < 0.01 * peak) { cut = Math.max(2100, rows[i].year); break; }
+    return {rows: rows, tons: tot, capTons: capTons, rate: rate, close: close, fillYears: fillYears.length, peak: peak, peakYear: peakYear, shut: shutFound, cut: cut, msw: msw, tcy: tcy};
+  }
+  function sumRows(rows, key, a, b) { var s = 0; rows.forEach(function (r) { if (r.year >= a && r.year <= b) s += r[key]; }); return s; }
+
+  // ---- trucking
+  function factor(payload, mpg) { return 10.21 * 2 / (mpg * payload); }   // kg CO2 per short ton per one-way incremental mile, empty return counted
+  function isAhWm(poolIdx) { var s = POOL[poolIdx]; return s === 'Arbor Hills' || s === 'Woodland Meadows'; }
+  // per year FY2027-FY2039: one-way incremental ton-miles by measure
+  function truckYear(scen, y) {
+    var q1 = (Q1[scen] || {})[y] || [], q2 = (Q2[scen] || {})[y] || [];
+    var o = {q1net: 0, q1add: 0, q1prop: 0, q1tons: 0, q1addTons: 0, q2all: 0, q2ahwm: 0, q2tons: 0, q2ahwmTons: 0, q2ah: 0, q2ahTons: 0, q2wm: 0, q2wmTons: 0};
+    q1.forEach(function (r) { o.q1tons += r[1]; o.q1net += r[4]; o.q1add += r[5]; o.q1prop += r[8]; if (r[5] > 0) o.q1addTons += r[1]; });
+    q2.forEach(function (r) {
+      o.q2tons += r[2]; o.q2all += r[5];
+      if (isAhWm(r[1])) { o.q2ahwm += r[5]; o.q2ahwmTons += r[2]; }
+      if (POOL[r[1]] === 'Arbor Hills') { o.q2ah += r[5]; o.q2ahTons += r[2]; }
+      if (POOL[r[1]] === 'Woodland Meadows') { o.q2wm += r[5]; o.q2wmTons += r[2]; }
+    });
+    return o;
+  }
+  var TRUCK_KEYS = ['q1net', 'q1add', 'q1prop', 'q2all', 'q2ahwm', 'q2ah', 'q2wm'];
+  // Trucking series for the horizon. end = last year counted (null = lifetime: through the landfill's last filling year when carried).
+  function truckSeries(scen, endYear, carry, lf) {
+    var out = [], y, last = null;
+    var stop = endYear === null ? (carry ? lf.close : 2039) : (carry ? endYear : Math.min(endYear, 2039));
+    for (y = 2027; y <= stop; y++) {
+      var t;
+      if (y <= 2039) { t = truckYear(scen, y); t.carried = false; last = t; }
+      else { t = {}; for (var k in last) t[k] = last[k]; t.carried = true; }
+      t.year = y; out.push(t);
+    }
+    return out;
+  }
+  function firstFullClosedYear(scen) { for (var y = 2027; y <= 2039; y++) if (AHOPEN[scen][y] === 0) return y; return null; }
+  function closureYear(scen, name) { var c = CLOSE[scen]; for (var i = 0; i < c.length; i++) if (c[i][0] === name) return c[i][1]; return null; }
+
+  return {SIZE: SIZE, TCY: TCY, BASIS: BASIS, CAPTURE_MARKS: CAPTURE_MARKS, GCCS: GCCS, CAP_CY: CAP_CY, INTAKE: INTAKE, WASH: WASH, DE: DE, NMOC_PPMV: NMOC_PPMV, NSPS_MG: NSPS_MG,
+    schedule: schedule, landgem: landgem, hh1: hh1, generation: generation, nmocGen: nmocGen, runLandfill: runLandfill, sumRows: sumRows,
+    factor: factor, truckYear: truckYear, truckSeries: truckSeries, TRUCK_KEYS: TRUCK_KEYS, firstFullClosedYear: firstFullClosedYear, closureYear: closureYear, isAhWm: isAhWm};
+})();
+</script>
+
+<script id="page">
+// Page: state, controls, tables, chart, printout, downloads, self-test. All numbers come from M (model) and the data block.
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function $(id) { return document.getElementById(id); }
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function fmt(n) { n = Math.round(n); if (n === 0) n = 0; return n.toLocaleString('en-US'); }
+  function fmt1(n) { if (Math.abs(n) < 0.05) n = 0; return (Math.round(n * 10) / 10).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}); }
+  function fmt2(n) { if (Math.abs(n) < 0.005) n = 0; return (Math.round(n * 100) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function sgn(n, f) { return (n > 0 ? '+' : '') + f(n); }
+  function pct(a, b) { return b > 0 ? (a / b * 100).toFixed(Math.abs(a / b * 100) < 100 ? 1 : 0) + '%' : ''; }
+  function svgEl(svg, tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; svg.appendChild(e); return e; }
+
+  var PAGE_VERSION = 'December 2, 2026';
+  var DEFAULT = {size: 'gfl_filed', open: 2030, waste: 'ah', growth: 0, tcy: '1.31', basis: 'egle', capture: 0.75, ox: 0.10, gccs: 'never', gwp: 28, nmoc: 403,
+    scen: 'S1', variant: 'q1add', payload: 21.5, mpg: 5.5, hz: '2041', carry: true, yr: null};
+  var state = JSON.parse(JSON.stringify(DEFAULT));
+
+  var SCEN = {
+    S1: {name: 'S1 Deck rules', one: "The July 8, 2026 MMPC deck's closure engine, run without forcing Arbor Hills closed: Arbor Hills closes FY2030 and Woodland Meadows FY2034; displaced waste goes to the open landfill nearest Ann Arbor with room. After about FY2036 it moves very large loads in single steps, so treat later years as the deck's mechanics, not a forecast."},
+    S2: {name: 'S2 Project need', one: 'Each landfill fills at its Michigan-origin intake; Canadian and other-state waste drops out at closure; displaced Michigan waste is shared among open landfills in proportion to their intake. Arbor Hills closes FY2031 (open 23% of that year), Woodland Meadows FY2038.'},
+    S3: {name: 'S3 Own rate, no cascade', one: 'Each landfill fills at its full FY2026 intake and nothing moves in; the latest possible dates. Arbor Hills closes FY2031 (open 14% of that year); Woodland Meadows stays open past FY2039.'}
+  };
+  var VARIANT = {q1add: 'nearest open landfill, added hauls only', q1prop: 'capacity-proportional (upper bound)', q1net: 'nearest open landfill, net'};
+  var HZ = {'2041': 'through FY2041 (the 15-year term from 2027)', '2039': 'through FY2039', '2050': 'through FY2050', life: 'over the lifetime of the waste'};
+
+  // ---------------- compute everything for the current state
+  function compute(st) {
+    var lf = M.runLandfill(st);
+    var endYear = st.hz === 'life' ? null : +st.hz, lfEnd = endYear === null ? 99999 : endYear;
+    var F = M.factor(st.payload, st.mpg);
+    var ser = M.truckSeries(st.scen, endYear, st.carry, lf);
+    var tot = {}; M.TRUCK_KEYS.forEach(function (k) { tot[k] = 0; });
+    ser.forEach(function (t) { M.TRUCK_KEYS.forEach(function (k) { tot[k] += t[k] * F / 1000; }); });
+    var lfWin = M.sumRows(lf.rows, 'co2e', 0, lfEnd), lfTonsWin = M.sumRows(lf.rows, 'tons', 0, lfEnd), lfLife = M.sumRows(lf.rows, 'co2e', 0, 99999);
+    var nmocWin = M.sumRows(lf.rows, 'nmoc', 0, lfEnd), nmocPeak = 0; lf.rows.forEach(function (r) { if (r.nmoc > nmocPeak) nmocPeak = r.nmoc; });
+    var y0 = M.firstFullClosedYear(st.scen), t0 = y0 ? M.truckYear(st.scen, y0) : null;
+    var yWM = null; for (var y = 2027; y <= 2039; y++) if (WMOPEN[st.scen][y] === 0) { yWM = y; break; }
+    var tWM = yWM ? M.truckYear(st.scen, yWM) : null;
+    var perTonLife = lfLife / lf.tons * 1000, perTonWin = lfTonsWin > 0 ? lfWin / lfTonsWin * 1000 : 0;
+    return {lf: lf, endYear: endYear, lfEnd: lfEnd, F: F, ser: ser, tot: tot, lfWin: lfWin, lfTonsWin: lfTonsWin, lfLife: lfLife, nmocWin: nmocWin, nmocPeak: nmocPeak,
+      y0: y0, ahMi: t0 && t0.q2ahTons > 0 ? t0.q2ah / t0.q2ahTons : null, q1Mi: t0 && t0.q1tons > 0 ? t0[st.variant] / (st.variant === 'q1add' ? t0.q1addTons : t0.q1tons) : null,
+      yWM: yWM, wmMi: tWM && tWM.q2wmTons > 0 ? tWM.q2wm / tWM.q2wmTons : null,
+      perTonLife: perTonLife, perTonWin: perTonWin, breakeven: perTonLife / F, truckStop: ser.length ? ser[ser.length - 1].year : 2039};
+  }
+
+  // ---------------- step hints
+  function sizeText(st, a) {
+    var s = M.SIZE[st.size], lf = a.lf, t = '';
+    if (st.size === 'wash10' || st.size === 'wash20') t = s.label + ': ' + fmt1(lf.capTons / 1e6) + ' million tons (about ' + fmt1(lf.capTons / 1.31 / 1e6) + ' million CY at 1.31 tons per CY). ';
+    else t = s.label + ': ' + fmt1(lf.capTons / 1e6) + ' million tons at ' + st.tcy + ' tons per CY (' + fmt1(M.CAP_CY[st.size] * 1.01 / 1e6) + ' to ' + fmt1(M.CAP_CY[st.size] * 1.66 / 1e6) + ' million across 1.01 to 1.66). ';
+    t += 'Source: ' + s.src + '.';
+    if (st.size !== 'gfl_filed' && st.size.indexOf('wash') !== 0) t += ' An upper-bound footprint of how big a landfill north of Six Mile Road could get under the setbacks, not a design.';
+    return t;
+  }
+  function fillText(st, a) {
+    var lf = a.lf;
+    return 'Fills in ' + fmt1(lf.fillYears) + ' years at ' + fmt(lf.rate) + ' tons a year' + (st.growth ? ' (' + (st.growth > 0 ? '+' : '') + Math.round(st.growth * 100) + '% a year)' : '') + ': last waste in ' + lf.close + '. ' +
+      fmt1(lf.tons * lf.msw / 1e6) + ' million tons of it is MSW, the only part that makes gas in EGLE\'s model. Peak methane generation ' + fmt(lf.peak) + ' t a year in ' + lf.peakYear + '.';
+  }
+  function gccsText(a) {
+    var lf = a.lf;
+    if (lf.shut === null) return 'Collection runs as long as gas is made. With a shut-off, the uncollected tail after the system stops is emitted in full, which is why a long-term collection commitment matters as much as the capture rate.';
+    return 'In this run collection stops in ' + lf.shut + ', ' + (lf.shut - lf.close) + ' years after the last waste (' + lf.close + '). After that, capture is zero and the remaining gas is emitted.';
+  }
+  function hzText(st, a) {
+    if (st.hz === '2039') return 'The routing results and the landfill column both run through FY2039.';
+    if (st.hz === '2041') return 'The proposed host agreement would run 15 years from 2027, FY2027 to FY2041. The landfill column runs through FY2041. The routing results end at FY2039; ' + (st.carry ? 'FY2039 trucking is repeated for FY2040 and FY2041.' : 'the trucking column stops at FY2039 unless the box is checked.');
+    var s = 'The landfill column runs ' + HZ[st.hz] + (st.hz === 'life' ? ' (gas is tracked until generation falls below 1% of its peak, ' + a.lf.cut + ' or later)' : '') + '. ';
+    s += st.carry ? 'The trucking column repeats FY2039 each year through ' + (st.hz === 'life' ? 'FY' + a.lf.close + ', the proposed landfill\'s last filling year' : 'FY' + st.hz) + '.' : 'The trucking column stops at FY2039, where the routing results end; check the box to carry it forward.';
+    return s;
+  }
+
+  // ---------------- tiles, readout, per-ton table
+  function tiles(st, a) {
+    var hz = HZ[st.hz];
+    $('k-lf').textContent = 'Proposed landfill\'s methane, as CO2e, ' + hz;
+    $('v-lf').textContent = fmt(a.lfWin) + ' t';
+    $('d-lf').className = 'd'; $('d-lf').textContent = st.hz === 'life' ? fmt(a.lf.tons) + ' tons buried; GWP ' + st.gwp : fmt(a.lfTonsWin) + ' tons buried in the window; lifetime ' + fmt(a.lfLife) + ' t';
+    $('k-q2').innerHTML = 'Extra trucking CO2, Washtenaw\'s own waste<br>(Arbor Hills and Woodland Meadows closures), ' + esc(hz);
+    $('v-q2').textContent = fmt(a.tot.q2ahwm) + ' t';
+    $('d-q2').className = 'd'; $('d-q2').textContent = a.lfWin > 0 ? pct(a.tot.q2ahwm, a.lfWin) + ' of the landfill column; all closure events ' + fmt(a.tot.q2all) + ' t' : '';
+    $('k-q1').textContent = 'Extra trucking CO2, all Arbor Hills intake (' + VARIANT[st.variant] + '), ' + hz;
+    $('v-q1').textContent = fmt(a.tot[st.variant]) + ' t';
+    $('d-q1').className = 'd'; $('d-q1').textContent = a.lfWin > 0 ? (a.tot[st.variant] < 0 ? 'negative: a placement artifact, not a saving' : pct(a.tot[st.variant], a.lfWin) + ' of the landfill column') : '';
+    $('v-pt').textContent = a.ahMi === null ? 'n/a' : fmt2(a.ahMi * a.F) + ' kg';
+    $('d-pt').className = 'd'; $('d-pt').textContent = 'trucking CO2 (' + (a.ahMi === null ? '' : sgn(a.ahMi, fmt1) + ' mi) vs about ' + fmt(a.perTonWin) + ' kg of methane in the window and ' + fmt(a.perTonLife) + ' kg over its life, per ton buried');
+  }
+  function sentence(st, a) {
+    var ah = M.closureYear(st.scen, 'Arbor Hills'), wm = M.closureYear(st.scen, 'Woodland Meadows');
+    var s = 'With ' + SCEN[st.scen].name + ' (Arbor Hills closes FY' + ah + ', Woodland Meadows ' + (wm && wm <= 2039 ? 'FY' + wm : 'after FY2039') + '), a landfill of ' + fmt1(a.lf.capTons / 1e6) + ' million tons opening in ' + st.open +
+      ' and filled by ' + (st.waste === 'ah' ? "all of Arbor Hills' customers" : "Washtenaw's own waste") + ', ' + (st.capture * 100).toFixed(st.capture * 100 % 1 ? 2 : 0) + '% capture, ' + Math.round(st.ox * 100) + '% oxidation, collection ' + M.GCCS[st.gccs] + ', and the ' + (st.gwp === 28 ? '100' : '20') + '-year GWP, ' + HZ[st.hz] + ': ';
+    s += 'the proposed landfill emits ' + fmt(a.lfWin) + ' t CO2e. Re-routing Washtenaw\'s own waste when Arbor Hills and Woodland Meadows close adds ' + fmt(a.tot.q2ahwm) + ' t CO2 of trucking' + (a.lfWin > 0 ? ' (' + pct(a.tot.q2ahwm, a.lfWin) + ' of it)' : '') +
+      '; re-routing all of Arbor Hills\' intake adds ' + fmt(a.tot[st.variant]) + ' t (' + VARIANT[st.variant] + (a.lfWin > 0 && a.tot[st.variant] > 0 ? '; ' + pct(a.tot[st.variant], a.lfWin) : '') + '). ';
+    if (a.ahMi !== null) s += 'Per ton, a Washtenaw ton re-routed at Arbor Hills\' closure costs ' + fmt2(a.ahMi * a.F) + ' kg CO2 of trucking, against about ' + fmt(a.perTonWin) + ' kg CO2e of methane inside the window and ' + fmt(a.perTonLife) + ' kg over its life wherever it is buried; a ton would need about ' + fmt(a.breakeven) + ' extra one-way miles for its trucking to equal its methane.';
+    return s;
+  }
+  function perTonRows(st, a) {
+    var rows = [];
+    rows.push(['Washtenaw ton re-routed when Arbor Hills closes (' + (a.y0 ? 'FY' + a.y0 : '') + ', proximity split)', a.ahMi === null ? '' : sgn(a.ahMi, fmt2) + ' mi', a.ahMi === null ? 'n/a' : fmt2(a.ahMi * a.F)]);
+    rows.push(['Washtenaw ton re-routed when Woodland Meadows closes' + (a.yWM ? ' (FY' + a.yWM + ')' : ''), a.wmMi === null ? 'not before FY2039 in this scenario' : sgn(a.wmMi, fmt2) + ' mi', a.wmMi === null ? '' : fmt2(a.wmMi * a.F)]);
+    rows.push(['Arbor Hills ton re-routed, ' + VARIANT[st.variant] + (a.y0 ? ' (FY' + a.y0 + ')' : '') + (st.variant === 'q1add' ? ', averaged over the origins whose haul gets longer' : ', averaged over all origins'), a.q1Mi === null ? '' : sgn(a.q1Mi, fmt2) + ' mi per ton', a.q1Mi === null ? 'n/a' : fmt2(a.q1Mi * a.F)]);
+    rows.push(['Ton buried in the proposed landfill: gas released ' + HZ[st.hz] + (st.hz === 'life' ? '' : ' only'), '', fmt1(a.perTonWin)]);
+    rows.push(['Ton buried in the proposed landfill: lifetime', '', fmt1(a.perTonLife)]);
+    rows.push(['Breakeven: extra one-way miles for a ton\'s trucking to equal its lifetime methane', fmt(a.breakeven) + ' mi', '']);
+    return rows;
+  }
+  function perTonTable(st, a) {
+    var h = '<table><thead><tr><th scope="col">What</th><th scope="col" class="num">Extra distance</th><th scope="col" class="num">kg CO2 or CO2e per ton</th></tr></thead><tbody>';
+    perTonRows(st, a).forEach(function (r) { h += '<tr><th scope="row">' + esc(r[0]) + '</th><td class="num">' + esc(r[1]) + '</td><td class="num">' + esc(r[2]) + '</td></tr>'; });
+    return h + '</tbody></table>';
+  }
+
+  // ---------------- year-by-year comparison
+  function eventsIn(scen, y) {
+    var out = [];
+    CLOSE[scen].forEach(function (c) { if (c[1] === y) out.push(c[0] + (c[2] !== null && c[2] > 0 ? ' (open ' + Math.round(c[2] * 100) + '% of the year)' : '')); });
+    return out.join('; ');
+  }
+  function lfRow(a, y) { for (var i = 0; i < a.lf.rows.length; i++) if (a.lf.rows[i].year === y) return a.lf.rows[i]; return null; }
+  function cmpRows(st, a) {
+    var rows = [], F = a.F, y;
+    var startY = Math.min(2027, st.open), lastY = Math.max(a.truckStop, 2039);
+    for (y = startY; y <= Math.min(lastY, a.lfEnd); y++) {
+      var t = null; for (var i = 0; i < a.ser.length; i++) if (a.ser[i].year === y) t = a.ser[i];
+      var r = lfRow(a, y);
+      rows.push({year: 'FY' + y, ev: eventsIn(st.scen, y) + (t && t.carried ? (eventsIn(st.scen, y) ? '; ' : '') + 'FY2039 trucking repeated' : ''),
+        q2ahwm: t ? t.q2ahwm * F / 1000 : null, q2all: t ? t.q2all * F / 1000 : null, q1net: t ? t.q1net * F / 1000 : null, q1add: t ? t.q1add * F / 1000 : null, q1prop: t ? t.q1prop * F / 1000 : null,
+        lf: r ? r.co2e : (y >= st.open ? 0 : null), nmoc: r ? r.nmoc : null});
+    }
+    if (a.lfEnd > lastY) {
+      var endLabel = st.hz === 'life' ? 'FY' + (lastY + 1) + ' to the end of gas (' + a.lf.cut + ' or later)' : 'FY' + (lastY + 1) + ' to FY' + a.lfEnd;
+      rows.push({year: endLabel, ev: 'trucking not modeled after FY' + a.truckStop, q2ahwm: null, q2all: null, q1net: null, q1add: null, q1prop: null, lf: M.sumRows(a.lf.rows, 'co2e', lastY + 1, a.lfEnd), nmoc: M.sumRows(a.lf.rows, 'nmoc', lastY + 1, a.lfEnd), span: true});
+    }
+    rows.push({year: 'Total, ' + HZ[st.hz], ev: '', q2ahwm: a.tot.q2ahwm, q2all: a.tot.q2all, q1net: a.tot.q1net, q1add: a.tot.q1add, q1prop: a.tot.q1prop, lf: a.lfWin, nmoc: a.nmocWin, total: true});
+    return rows;
+  }
+  var CMP_COLS = [['q2ahwm', 'Washtenaw\'s waste, Arbor Hills + Woodland Meadows (t CO2)'], ['q2all', 'Washtenaw\'s waste, all closure events (t CO2)'], ['q1net', 'All Arbor Hills intake, nearest net (t CO2)'], ['q1add', 'All Arbor Hills intake, added hauls only (t CO2)'], ['q1prop', 'All Arbor Hills intake, capacity-proportional (t CO2)'], ['lf', 'Proposed landfill methane (t CO2e)'], ['nmoc', 'Proposed landfill NMOC (t)']];
+  function cmpTable(st, a) {
+    var h = '<table><thead><tr><th scope="col">Fiscal year</th><th scope="col">Closures that year</th>';
+    CMP_COLS.forEach(function (c) { h += '<th scope="col" class="num">' + esc(c[1]) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    cmpRows(st, a).forEach(function (r) {
+      h += '<tr' + (r.total ? ' style="font-weight:700"' : '') + '><th scope="row">' + esc(r.year) + '</th><td>' + esc(r.ev) + '</td>';
+      CMP_COLS.forEach(function (c) { var v = r[c[0]]; h += '<td class="num">' + (v === null ? '' : c[0] === 'nmoc' ? fmt1(v) : fmt(v)) + '</td>'; });
+      h += '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
+  function cmpCSV(st, a) {
+    var lines = ['fiscal_year,closures,' + CMP_COLS.map(function (c) { return c[0]; }).join(',')];
+    cmpRows(st, a).forEach(function (r) { lines.push('"' + r.year + '","' + r.ev.replace(/"/g, '""') + '",' + CMP_COLS.map(function (c) { return r[c[0]] === null ? '' : Math.round(r[c[0]] * 10) / 10; }).join(',')); });
+    lines.push(''); lines.push('# ' + settingsLine(st, a));
+    return lines.join('\n');
+  }
+  function settingsLine(st, a) {
+    return 'Incremental Emissions tool, page version ' + PAGE_VERSION + '. Settings: size ' + st.size + ' (' + fmt(a.lf.capTons) + ' short tons), opens ' + st.open + ', waste ' + (st.waste === 'ah' ? 'all Arbor Hills customers ' + fmt(M.INTAKE) + ' t/yr' : 'Washtenaw only ' + fmt(M.WASH) + ' t/yr') +
+      ', growth ' + st.growth + ', tons per CY ' + st.tcy + ' (MSW ' + a.lf.msw + '), gas model ' + st.basis + ', capture ' + st.capture + ', oxidation ' + st.ox + ', collection ' + st.gccs + (a.lf.shut ? ' (stops ' + a.lf.shut + ')' : '') + ', GWP ' + st.gwp + ', NMOC ' + st.nmoc + ' ppmv, scenario ' + st.scen + ', Q1 variant ' + st.variant + ', payload ' + st.payload + ' t, ' + st.mpg + ' mpg (' + a.F.toFixed(4) + ' kg CO2 per ton-mile one way), horizon ' + st.hz + (st.carry ? ', FY2039 trucking carried forward' : '') + '.';
+  }
+
+  // ---------------- chart
+  function drawChart(st, a) {
+    var svg = $('chart'), tip = $('tip'), W = 640, H = 300, L = 58, R = 12, T = 14, B = 34;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var x0 = Math.min(2027, st.open), x1 = st.hz === 'life' ? Math.min(Math.max(a.lf.cut, 2100), 2160) : +st.hz;
+    var pts = [], y;
+    for (y = x0; y <= x1; y++) {
+      var r = lfRow(a, y), t = null; for (var i = 0; i < a.ser.length; i++) if (a.ser[i].year === y) t = a.ser[i];
+      pts.push({year: y, lf: r ? r.co2e / 1000 : 0, q2: t ? t.q2ahwm * a.F / 1e6 : null, q1: t ? t[st.variant] * a.F / 1e6 : null, ev: eventsIn(st.scen, y)});
+    }
+    var vmax = 0; pts.forEach(function (p) { vmax = Math.max(vmax, p.lf, p.q2 || 0, p.q1 || 0); });
+    var step = Math.pow(10, Math.floor(Math.log(vmax || 1) / Math.LN10)); if (vmax / step < 2) step /= 5; else if (vmax / step < 5) step /= 2;
+    vmax = Math.ceil((vmax || 1) / step) * step;
+    var vmin = 0; pts.forEach(function (p) { if (p.q1 !== null) vmin = Math.min(vmin, p.q1); });
+    vmin = vmin < 0 ? -Math.ceil(-vmin / step) * step : 0;
+    var X = function (yy) { return L + (W - L - R) * (yy - x0) / Math.max(1, x1 - x0); };
+    var Y = function (v) { return T + (H - T - B) * (1 - (v - vmin) / (vmax - vmin)); };
+    for (var v = vmin; v <= vmax + 1e-9; v += step) {
+      svgEl(svg, 'line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 0 ? css('--muted') : css('--grid')});
+      svgEl(svg, 'text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: css('--muted')}, Math.round(v).toLocaleString('en-US'));
+    }
+    svgEl(svg, 'text', {x: 12, y: T + (H - T - B) / 2, 'font-size': 11, fill: css('--muted'), transform: 'rotate(-90 12 ' + (T + (H - T - B) / 2) + ')', 'text-anchor': 'middle'}, 'Thousand t CO2 or CO2e per year');
+    var xs = (x1 - x0) > 60 ? 20 : (x1 - x0) > 16 ? 5 : 2;
+    for (y = x0; y <= x1; y += xs) svgEl(svg, 'text', {x: X(y), y: H - 12, 'text-anchor': 'middle', 'font-size': 11, fill: css('--muted')}, (x1 - x0) > 16 ? String(y) : 'FY' + String(y).slice(2));
+    // closure markers
+    pts.forEach(function (p) { if (p.ev && p.year <= 2039) svgEl(svg, 'line', {x1: X(p.year), x2: X(p.year), y1: T, y2: H - B, stroke: css('--grid'), 'stroke-dasharray': '2 3'}); });
+    var line = function (key, color, dash, w) {
+      var s = ''; pts.forEach(function (p) { if (p[key] !== null) s += (s ? ' ' : '') + X(p.year) + ',' + Y(p[key]); });
+      if (s) svgEl(svg, 'polyline', {points: s, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-dasharray': dash || 'none'});
+    };
+    line('lf', css('--line-need'), null, 2.5); line('q2', css('--line-space'), null, 2); line('q1', css('--line-space'), '5 4', 2);
+    var cross = svgEl(svg, 'line', {y1: T, y2: H - B, stroke: css('--muted'), 'stroke-width': 1, visibility: 'hidden'});
+    var hit = svgEl(svg, 'rect', {x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent'});
+    function show(evt) {
+      var box = svg.getBoundingClientRect(), px = (evt.clientX - box.left) * W / box.width;
+      var yv = Math.round(x0 + (px - L) / (W - L - R) * (x1 - x0)); yv = Math.max(x0, Math.min(x1, yv));
+      var p = pts[yv - x0]; if (!p) return;
+      cross.setAttribute('x1', X(p.year)); cross.setAttribute('x2', X(p.year)); cross.setAttribute('visibility', 'visible');
+      tip.hidden = false;
+      tip.innerHTML = '<b>FY' + p.year + '</b>' + (p.ev ? '<br>Closes: ' + esc(p.ev) : '') + '<br>Landfill methane: ' + fmt(p.lf * 1000) + ' t CO2e' + (p.q2 !== null ? '<br>Washtenaw trucking (AH + WM): ' + fmt(p.q2 * 1e6) + ' t CO2<br>All Arbor Hills intake: ' + fmt(p.q1 * 1e6) + ' t CO2' : '<br>Trucking: not modeled');
+      var tx = (evt.clientX - box.left) + 14; if (tx > box.width - 200) tx = (evt.clientX - box.left) - 214;
+      tip.style.left = Math.max(0, tx) + 'px'; tip.style.top = Math.max(0, (evt.clientY - box.top) - 20) + 'px';
+    }
+    function hide() { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; }
+    hit.addEventListener('pointermove', show); hit.addEventListener('pointerleave', hide);
+  }
+
+  // ---------------- step 5 tables
+  function yearOptions(st) {
+    var sel = $('yr'), cur = st.yr, h = '';
+    for (var y = 2027; y <= 2039; y++) h += '<option value="' + y + '">FY' + y + (eventsIn(st.scen, y) ? ': ' + esc(eventsIn(st.scen, y).replace(/ \(open \d+% of the year\)/g, '')) + ' close' : '') + '</option>';
+    sel.innerHTML = h; sel.value = String(cur);
+  }
+  function q2Table(st, a, y) {
+    var rows = (Q2[st.scen] || {})[y] || [], F = a.F;
+    if (!rows.length) return '<p class="hint">No Washtenaw tons are re-routed in FY' + y + ' in this scenario.</p>';
+    var byEv = {}, order = [];
+    rows.forEach(function (r) { var k = POOL[r[1]]; if (!byEv[k]) { byEv[k] = []; order.push(k); } byEv[k].push(r); });
+    order.sort(function (p, q) { var sp = M.isAhWm(POOL.indexOf(p)) ? 0 : 1, sq = M.isAhWm(POOL.indexOf(q)) ? 0 : 1; return sp - sq || p.localeCompare(q); });
+    var h = '<table><thead><tr><th scope="col">Municipality</th><th scope="col">Destination that closed</th><th scope="col" class="num">Tons</th><th scope="col" class="num">Miles today</th><th scope="col">Goes to</th><th scope="col" class="num">Miles new</th><th scope="col" class="num">Extra mi per ton</th><th scope="col" class="num">Truck miles, round trip</th><th scope="col" class="num">t CO2</th></tr></thead><tbody>';
+    var T = {tons: 0, tm: 0};
+    order.forEach(function (ev) {
+      var s = {tons: 0, tm: 0, today: 0, nw: 0}, dest = {};
+      byEv[ev].forEach(function (r) {
+        s.tons += r[2]; s.tm += r[5]; s.today += r[3] * r[2]; s.nw += r[4] * r[2];
+        POOL[r[6]].split(';').forEach(function (part) { var m = /^\s*(.*?)\s+(\d+)%\s*$/.exec(part); if (m) dest[m[1]] = (dest[m[1]] || 0) + r[2] * (+m[2]) / 100; else dest[part.trim()] = (dest[part.trim()] || 0) + r[2]; });
+      });
+      var dl = Object.keys(dest).sort(function (p, q) { return dest[q] - dest[p]; }).map(function (k) { return k + ' ' + Math.round(dest[k] / s.tons * 100) + '%'; }).join('; ');
+      h += '<tr style="font-weight:700;background:var(--soft)"><th scope="row">All municipalities</th><td>' + esc(ev) + (M.isAhWm(POOL.indexOf(ev)) ? '' : ' <span class="tag">small event</span>') + '</td><td class="num">' + fmt(s.tons) + '</td><td class="num">' + fmt1(s.today / s.tons) + '</td><td>' + esc(dl) + '</td><td class="num">' + fmt1(s.nw / s.tons) + '</td><td class="num">' + sgn(s.tm / s.tons, fmt2) + '</td><td class="num">' + fmt(2 * s.tm / st.payload) + '</td><td class="num">' + fmt1(s.tm * F / 1000) + '</td></tr>';
+      byEv[ev].forEach(function (r) {
+        h += '<tr><th scope="row" style="font-weight:400;padding-left:1.2rem">' + esc(MUNIS[r[0]]) + '</th><td>' + esc(ev) + '</td><td class="num">' + fmt(r[2]) + '</td><td class="num">' + fmt1(r[3]) + '</td><td>' + esc(POOL[r[6]]) + '</td><td class="num">' + fmt1(r[4]) + '</td><td class="num">' + sgn(r[5] / r[2], fmt2) + '</td><td class="num">' + fmt(2 * r[5] / st.payload) + '</td><td class="num">' + fmt1(r[5] * F / 1000) + '</td></tr>';
+      });
+      T.tons += s.tons; T.tm += s.tm;
+    });
+    h += '<tr style="font-weight:700"><th scope="row">Total, all events</th><td></td><td class="num">' + fmt(T.tons) + '</td><td></td><td></td><td></td><td class="num">' + sgn(T.tm / T.tons, fmt2) + '</td><td class="num">' + fmt(2 * T.tm / st.payload) + '</td><td class="num">' + fmt1(T.tm * F / 1000) + '</td></tr>';
+    return h + '</tbody></table>';
+  }
+  function q1Table(st, a, y) {
+    var rows = (Q1[st.scen] || {})[y] || [], F = a.F;
+    if (!rows.length) return '<p class="hint">Arbor Hills is open all of FY' + y + ' in this scenario; nothing is re-routed.</p>';
+    var h = '<table><thead><tr><th scope="col">Origin</th><th scope="col" class="num">Tons</th><th scope="col" class="num">Miles to Arbor Hills</th><th scope="col">Nearest open landfill</th><th scope="col" class="num">Miles new</th><th scope="col" class="num">Extra mi per ton, net</th><th scope="col" class="num">Truck miles, net</th><th scope="col" class="num">Truck miles, added only</th><th scope="col" class="num">Capacity-proportional: extra mi per ton</th><th scope="col" class="num">Truck miles, proportional</th></tr></thead><tbody>';
+    var T = {tons: 0, n: 0, add: 0, p: 0};
+    rows.forEach(function (r) {
+      T.tons += r[1]; T.n += r[4]; T.add += r[5]; T.p += r[8];
+      h += '<tr><th scope="row">' + esc(ORIGINS[r[0]]) + '</th><td class="num">' + fmt(r[1]) + '</td><td class="num">' + fmt1(r[2]) + '</td><td>' + esc(POOL[r[6]]) + '</td><td class="num">' + fmt1(r[3]) + '</td><td class="num">' + sgn(r[4] / r[1], fmt2) + '</td><td class="num">' + fmt(2 * r[4] / st.payload) + '</td><td class="num">' + fmt(2 * r[5] / st.payload) + '</td><td class="num">' + sgn(r[8] / r[1], fmt2) + '</td><td class="num">' + fmt(2 * r[8] / st.payload) + '</td></tr>';
+    });
+    var pd = POOL[rows[0][9]];
+    h += '<tr style="font-weight:700"><th scope="row">Total</th><td class="num">' + fmt(T.tons) + '</td><td></td><td></td><td></td><td class="num">' + sgn(T.n / T.tons, fmt2) + '</td><td class="num">' + fmt(2 * T.n / st.payload) + '</td><td class="num">' + fmt(2 * T.add / st.payload) + '</td><td class="num">' + sgn(T.p / T.tons, fmt2) + '</td><td class="num">' + fmt(2 * T.p / st.payload) + '</td></tr>';
+    h += '</tbody></table><p class="hint">t CO2 this year: nearest net ' + fmt(T.n * F / 1000) + '; added hauls only ' + fmt(T.add * F / 1000) + '; capacity-proportional ' + fmt(T.p * F / 1000) + '. Capacity-proportional split for re-routed tons: ' + esc(pd) + '.</p>';
+    return h;
+  }
+  function closeTable(st) {
+    var h = '<table><thead><tr><th scope="col">Landfill</th><th scope="col">County</th><th scope="col">Type</th><th scope="col">Closes (fiscal year)</th></tr></thead><tbody>';
+    CLOSE[st.scen].forEach(function (c) {
+      h += '<tr' + (c[1] === null || c[1] > 2039 ? ' class="out"' : '') + '><th scope="row">' + esc(c[0]) + (c[0] === 'Smiths Creek Landfill' ? ' <span class="tag">St. Clair County waste only</span>' : '') + (c[3] === 'III' ? ' <span class="tag">Type III, not a receiver</span>' : '') + '</th><td>' + esc(c[4]) + '</td><td>' + esc(c[3]) + '</td><td>' +
+        (c[0] === 'Oakland Heights' ? 'Closed March 2026' : c[1] === null ? 'After FY2075' : c[1] > 2039 ? 'FY' + c[1] + ' (after the routing window)' : 'FY' + c[1] + (c[2] !== null && c[2] > 0 ? ', open ' + Math.round(c[2] * 100) + '% of that year' : '')) + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+
+  // ---------------- step 6 landfill table
+  function lfTable(st, a) {
+    var h = '<table><thead><tr><th scope="col">Year</th><th scope="col" class="num">Tons placed</th><th scope="col" class="num">CH4 generated (t)</th><th scope="col" class="num">CH4 captured (t)</th><th scope="col" class="num">CH4 emitted (t)</th><th scope="col" class="num">CO2e, GWP ' + st.gwp + ' (t)</th><th scope="col" class="num">NMOC emitted (t)</th><th scope="col" class="num">Biogenic CO2, not counted (t)</th></tr></thead><tbody>';
+    var row = function (label, r, bold) { h += '<tr' + (bold ? ' style="font-weight:700"' : '') + '><th scope="row">' + esc(label) + '</th><td class="num">' + fmt(r.tons) + '</td><td class="num">' + fmt(r.gen) + '</td><td class="num">' + fmt(r.cap) + '</td><td class="num">' + fmt(r.emit) + '</td><td class="num">' + fmt(r.co2e) + '</td><td class="num">' + fmt1(r.nmoc) + '</td><td class="num">' + fmt(r.bio) + '</td></tr>'; };
+    var agg = function (y1, y2) { var o = {tons: 0, gen: 0, cap: 0, emit: 0, co2e: 0, nmoc: 0, bio: 0}; a.lf.rows.forEach(function (r) { if (r.year >= y1 && r.year <= y2) for (var k in o) o[k] += r[k]; }); return o; };
+    var last = Math.min(a.lfEnd, a.lf.cut), yearly = Math.min(last, 2060), y;
+    for (y = st.open; y <= yearly; y++) { var r = lfRow(a, y); if (r) row('FY' + y + (y === a.lf.close ? ' (last waste)' : '') + (a.lf.shut === y ? ' (collection stops)' : ''), r); }
+    for (y = yearly + 1; y <= last; y += 10) row(y + ' to ' + Math.min(y + 9, last) + (a.lf.shut && a.lf.shut > yearly && a.lf.shut >= y && a.lf.shut <= Math.min(y + 9, last) ? ' (collection stops ' + a.lf.shut + ')' : ''), agg(y, Math.min(y + 9, last)));
+    if (last > 2039) row('Total through FY2039', agg(0, 2039), true);
+    row('Total, ' + HZ[st.hz], agg(0, a.lfEnd), true);
+    if (st.hz !== 'life') row('Lifetime (all years)', agg(0, 99999), true);
+    return h + '</tbody></table>';
+  }
+  function lfCSV(st, a) {
+    var lines = ['year,tons_placed_short_tons,ch4_generated_t,ch4_captured_t,ch4_emitted_t,co2e_gwp' + st.gwp + '_t,nmoc_t,co2_biogenic_t'];
+    a.lf.rows.forEach(function (r) { if (r.year <= a.lf.cut) lines.push([r.year, Math.round(r.tons), r.gen.toFixed(1), r.cap.toFixed(1), r.emit.toFixed(1), r.co2e.toFixed(1), r.nmoc.toFixed(2), r.bio.toFixed(1)].join(',')); });
+    lines.push(''); lines.push('# ' + settingsLine(st, a));
+    return lines.join('\n');
+  }
+  function truckCSV(st, a) {
+    var F = a.F, lines = ['question,scenario,fiscal_year,origin_or_municipality,closed_destination,tons,miles_today,destination_nearest,miles_new_nearest,incr_ton_miles_nearest,gross_added_ton_miles_nearest,destination_proportional,miles_new_proportional,incr_ton_miles_proportional,t_co2_nearest_net,t_co2_added_only,t_co2_proportional'];
+    var q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    Object.keys(Q1[st.scen] || {}).forEach(function (y) { Q1[st.scen][y].forEach(function (r) { lines.push(['Q1', st.scen, y, q(ORIGINS[r[0]]), 'Arbor Hills', r[1], r[2], q(POOL[r[6]]), r[3], r[4], r[5], q(POOL[r[9]]), r[7], r[8], (r[4] * F / 1000).toFixed(2), (r[5] * F / 1000).toFixed(2), (r[8] * F / 1000).toFixed(2)].join(',')); }); });
+    Object.keys(Q2[st.scen] || {}).forEach(function (y) { Q2[st.scen][y].forEach(function (r) { lines.push(['Q2 split b', st.scen, y, q(MUNIS[r[0]]), q(POOL[r[1]]), r[2], r[3], q(POOL[r[6]]), r[4], r[5], '', '', '', '', (r[5] * F / 1000).toFixed(2), '', ''].join(',')); }); });
+    lines.push(''); lines.push('# One-way incremental ton-miles (OSRM road miles, EGLE WDS FY2026 tons). ' + settingsLine(st, a));
+    return lines.join('\n');
+  }
+
+  // ---------------- step 7: decisions and levers
+  function decideList(st, a) {
+    var cap = (st.capture * 100).toFixed(st.capture * 100 % 1 ? 2 : 0) + '%';
+    var items = [
+      ['Whose waste?', "Default: Arbor Hills' current customers at the FY2026 rate (1.94 million tons a year, about 3.75% Canadian). Alternative: Washtenaw's own need, 450,142 tons a year. A landfill sized for 10 years of Washtenaw's waste is 17% of the filed design (33% for 20 years). Canadian and other counties' tons are not county need.", st.waste === 'ah' ? "all Arbor Hills customers, " + fmt(M.INTAKE) + ' t/yr' : "Washtenaw only, " + fmt(M.WASH) + ' t/yr'],
+      ['When does it open?', 'Default 2030; range 2029 to 2032. Changes the 2030 to 2039 total by about -36% to +21% and the lifetime total not at all.', String(st.open)],
+      ['How big?', "Default: GFL's filed 20.6 million CY (27 million tons). The footprints the setbacks would allow run 47 to 79 million CY; they multiply lifetime totals by up to 3.85 and leave the 2030 to 2039 total unchanged.", M.SIZE[st.size].label],
+      ['How do airspace and tons convert?', 'Default 1.31 tons per CY (1.01 to 1.66), paired with the MSW share.', st.tcy + ' tons per CY, ' + (a.lf.msw * 100).toFixed(1) + '% MSW'],
+      ['Which gas model?', "Default: EGLE's Arbor Hills LandGEM (MSW only). Sourced range: 1.20 to 1.37 times that, the ratio of GFL's own federal model to its LandGEM for Arbor Hills; HH-1 modified bulk gives about +44% per ton. The two bounds go beyond GFL's own filings.", M.BASIS[st.basis].label],
+      ['How much gas will be captured?', "Default 75%; plausible 70% to 85%; 95% is a best case. Should the committee use GFL's own filed figures (69.84% under HH-3 in 2025; 80.87% in its 2023 federal report)?", cap],
+      ['How much methane does the cover oxidize?', "Default 10% (EPA default). 25% is what GFL uses in its federal reporting for Arbor Hills, and it requires cover conditions a new cell may not meet.", Math.round(st.ox * 100) + '%'],
+      ['Which warming horizon?', 'Default GWP 28 (100-year, EPA reporting). GWP 84 (20-year) roughly triples every methane figure. Methane\'s warming is front-loaded, so a 2030s to 2040s climate-target lens points to the 20-year figure.', st.gwp === 28 ? '100-year, 28' : '20-year, 84'],
+      ['Which planning horizon?', 'The 15-year agreement term (2027 to 2041) captures about 16% of the lifetime emissions at the default; 2030 to 2039 (the committee\'s) about 11%; 2030 to 2050 about 41%. Does the committee count the gas this landfill will make after 2039?', HZ[st.hz]],
+      ['How long will gas be collected?', 'Default: as long as gas is made. The federal removal test (about 2072 for the filed design) or 30 years after closure each raise lifetime emissions about 70%. Should a long-term collection commitment be a condition?', M.GCCS[st.gccs] + (a.lf.shut ? ' (stops ' + a.lf.shut + ')' : '')],
+      ['Which NMOC concentration?', "Default: GFL's 403 ppmv. AP-42 gives 550 to 2,400 ppmv. Affects only the toxics proxy and the removal-test year, not CO2e.", fmt(st.nmoc) + ' ppmv']
+    ];
+    var h = '';
+    items.forEach(function (it) { h += '<li><b>' + esc(it[0]) + '</b> ' + esc(it[1]) + ' <span class="now">Set here: ' + esc(it[2]) + '.</span></li>'; });
+    return h;
+  }
+  function leverTable(st, a) {
+    var kg = function (over, gwp) { var s = JSON.parse(JSON.stringify(st)); for (var k in over) s[k] = over[k]; var r = M.runLandfill(s); return M.sumRows(r.rows, 'co2e', 0, 99999) / r.tons * 1000 * ((gwp || s.gwp) / s.gwp); };
+    var base = a.perTonLife;
+    var L = [
+      {n: 'Warming horizon for methane', f: st.gwp === 28 ? '100-year (28)' : '20-year (84)', t: st.gwp === 28 ? '20-year (84)' : '100-year (28)', a: base, b: base * (st.gwp === 28 ? 84 : 28) / st.gwp, note: 'an accounting choice; scales the methane side only'},
+      {n: 'Capture', f: '69.84%', t: '95%', a: kg({capture: 0.6984}), b: kg({capture: 0.95}), note: 'at the other settings as now chosen'},
+      {n: 'When collection stops', f: 'never', t: 'federal removal test', a: kg({gccs: 'never'}), b: kg({gccs: 'nsps'}), note: '30 years after closure gives ' + fmt(kg({gccs: 'post30'})) + ' kg/t'},
+      {n: 'Gas model basis', f: 'EGLE LandGEM', t: "GFL's federal model x 1.20 to 1.37", a: kg({basis: 'egle'}), b: kg({basis: 'ghgrp137'}), note: 'x 1.20 gives ' + fmt(kg({basis: 'ghgrp120'})) + '; HH-1 modified bulk ' + fmt(kg({basis: 'hh1mod'})) + '; bounds: HH-1 bulk ' + fmt(kg({basis: 'hh1bulk'})) + ', AP-42 all tons ' + fmt(kg({basis: 'ap42all'}))},
+      {n: 'Tons per CY and MSW share (paired)', f: 'FY2024: 1.01, 37%', t: 'FY2025: 1.66, 39%', a: kg({tcy: '1.01'}), b: kg({tcy: '1.66'}), note: 'per-ton results scale with the MSW share; the default pair gives ' + fmt(kg({tcy: '1.31'}))},
+      {n: 'Cover oxidation', f: '10%', t: '25%', a: kg({ox: 0.10}), b: kg({ox: 0.25}), note: ''},
+      {n: 'Intake growth', f: '-2% a year', t: '+2% a year', a: kg({growth: -0.02}), b: kg({growth: 0.02}), note: 'changes the window total, not the per-ton figure'},
+      {n: 'Opening year', f: '2029', t: '2032', a: kg({open: 2029}), b: kg({open: 2032}), note: 'moves the calendar only'}
+    ];
+    L.sort(function (p, q) { return Math.abs(q.b - q.a) - Math.abs(p.b - p.a); });
+    var h = '<table><thead><tr><th scope="col">Rank</th><th scope="col">Lever</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">kg CO2e per ton, from</th><th scope="col" class="num">to</th><th scope="col" class="num">Swing</th><th scope="col">Note</th></tr></thead><tbody>';
+    L.forEach(function (l, i) { h += '<tr><td>' + (i + 1) + '</td><th scope="row">' + esc(l.n) + '</th><td>' + esc(l.f) + '</td><td>' + esc(l.t) + '</td><td class="num">' + fmt(l.a) + '</td><td class="num">' + fmt(l.b) + '</td><td class="num">' + (Math.abs(l.b - l.a) < 0.5 ? '0' : fmt(Math.abs(l.b - l.a))) + '</td><td>' + esc(l.note) + '</td></tr>'; });
+    return h + '</tbody></table><p class="hint">Now chosen: ' + fmt(base) + ' kg CO2e per ton over the waste\'s life. At 95% capture with collection ending under the federal test, the uncollected tail after shut-off emits whatever the capture rate was before, so the two levers interact: a long-term collection commitment matters as much as a high capture rate.</p>';
+  }
+
+  // ---------------- printout (Save to PDF)
+  function printoutHTML(st, a) {
+    var h = '<h1>Incremental emissions: results and assumptions</h1>';
+    h += '<p class="meta">Created by Arbor Hills Monitor. Internal review draft, not through the project\'s refutation gate. Page version ' + PAGE_VERSION + '. Printed ' + esc(new Date().toLocaleString('en-US')) + '.</p>';
+    h += '<p>' + esc($('frame').textContent) + '</p>';
+    h += '<h2>Settings</h2><table><tbody>';
+    [['Landfill size', M.SIZE[st.size].label + ' (' + fmt(a.lf.capTons) + ' short tons)'], ['Opening year', st.open], ['Whose waste', st.waste === 'ah' ? "All Arbor Hills customers, " + fmt(M.INTAKE) + ' tons a year (FY2026)' : "Washtenaw County only, " + fmt(M.WASH) + ' tons a year'], ['Intake growth', (st.growth * 100).toFixed(0) + '% a year'],
+     ['Tons per CY and MSW share', st.tcy + ' tons per CY, ' + (a.lf.msw * 100).toFixed(1) + '% MSW'], ['Gas model', M.BASIS[st.basis].label], ['Capture', (st.capture * 100).toFixed(2) + '%'], ['Oxidation', Math.round(st.ox * 100) + '%'], ['Collection', M.GCCS[st.gccs] + (a.lf.shut ? ' (stops ' + a.lf.shut + ')' : '')], ['GWP', st.gwp], ['NMOC', st.nmoc + ' ppmv'],
+     ['Closure scenario', SCEN[st.scen].name + ': ' + SCEN[st.scen].one], ['Q1 placement', VARIANT[st.variant]], ['Truck', st.payload + ' t payload, ' + st.mpg + ' mpg, diesel 10.21 kg CO2 per gallon, empty return counted: ' + a.F.toFixed(4) + ' kg CO2 per ton per extra one-way mile'], ['Horizon', HZ[st.hz] + (st.carry ? '; FY2039 trucking carried forward' : '')]
+    ].forEach(function (r) { h += '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; });
+    h += '</tbody></table>';
+    h += '<h2>Results</h2><p>' + esc(sentence(st, a)) + '</p>';
+    h += '<h2>Per ton</h2>' + perTonTable(st, a);
+    h += '<h2>Year by year</h2>' + cmpTable(st, a);
+    h += '<h2>Closure sequence, ' + esc(SCEN[st.scen].name) + '</h2>' + closeTable(st);
+    h += '<h2>What the committee has to decide</h2><ol>' + decideList(st, a) + '</ol>';
+    h += '<h2>Big levers</h2>' + leverTable(st, a);
+    h += '<h2>How this works</h2><ul>' + Array.prototype.map.call(document.querySelectorAll('#how li'), function (li) { return '<li>' + esc(li.textContent.replace(/\s+/g, ' ').trim()) + '</li>'; }).join('') + '</ul>';
+    return h;
+  }
+  function download(name, text) {
+    var blob = new Blob(['﻿' + text], {type: 'text/csv;charset=utf-8'});
+    var url = URL.createObjectURL(blob), el = document.createElement('a');
+    el.href = url; el.download = name; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ---------------- controls
+  function setPresets(id, val) { Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) { b.className = b.getAttribute('data-v') === String(val) ? 'on' : ''; }); }
+  function setStarts(id, val) { Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' label'), function (l) { var inp = l.querySelector('input'); inp.checked = inp.value === val; l.className = inp.checked ? 'on' : ''; }); }
+  function captureMarks() {
+    var h = '';
+    M.CAPTURE_MARKS.forEach(function (m, i) {
+      var left = (m.v - 60) / 35 * 100, parts = m.label.split(' ');
+      h += '<span class="mark' + (i === M.CAPTURE_MARKS.length - 1 ? ' end' : '') + '" style="left:' + left.toFixed(2) + '%"><i></i>' + esc(parts[0]) + '</span>';
+    });
+    $('capture-marks').innerHTML = h;
+    var p = '';
+    M.CAPTURE_MARKS.forEach(function (m) { p += '<button type="button" data-v="' + m.v + '">' + esc(m.label) + '</button>'; });
+    $('capture-presets').innerHTML = p;
+    Array.prototype.forEach.call(document.querySelectorAll('#capture-presets button'), function (b) { b.addEventListener('click', function () { state.capture = +b.getAttribute('data-v') / 100; update(); }); });
+  }
+  var current = null;
+  function update() {
+    var a = compute(state); current = a;
+    if (state.yr === null || !((Q1[state.scen] || {})[state.yr] || (Q2[state.scen] || {})[state.yr])) state.yr = a.y0 || 2030;
+    // step 1
+    $('size').value = state.size; $('open').value = String(state.open); setStarts('waste', state.waste); $('growth').value = String(state.growth); $('tcy').value = state.tcy;
+    $('size-hint').textContent = sizeText(state, a); $('fill-hint').textContent = fillText(state, a);
+    // step 2
+    $('basis').value = state.basis;
+    var warn = state.basis !== 'egle' && Math.abs(state.capture - 0.6984) < 0.0005;
+    $('basis-warn').style.display = warn ? '' : 'none'; $('basis-warn').textContent = warn ? "Note: 69.84% is captured gas divided by EGLE's LandGEM for Arbor Hills. Pairing it with another gas model mixes bases; the result is shown but is not a consistent case." : '';
+    $('capture').value = (state.capture * 100).toFixed(2); $('capture-o').textContent = (state.capture * 100).toFixed(state.capture * 100 % 1 ? 2 : 0) + '%';
+    Array.prototype.forEach.call(document.querySelectorAll('#capture-presets button'), function (b) { b.className = Math.abs(+b.getAttribute('data-v') / 100 - state.capture) < 0.00005 ? 'on' : ''; });
+    setPresets('ox-presets', state.ox); $('gccs').value = state.gccs; $('gccs-hint').textContent = gccsText(a); setPresets('gwp-presets', state.gwp); $('nmoc').value = String(state.nmoc);
+    // step 3
+    setPresets('scen-presets', state.scen); $('scen-hint').textContent = SCEN[state.scen].one; setStarts('variant', state.variant);
+    $('payload').value = state.payload; $('payload-o').textContent = state.payload + ' tons'; $('mpg').value = state.mpg; $('mpg-o').textContent = state.mpg.toFixed(1) + ' mpg';
+    $('factor-hint').textContent = a.F.toFixed(4) + ' kg CO2 per ton per extra one-way mile (10.21 kg CO2 per gallon of diesel x 2 for the round trip / (' + state.mpg.toFixed(1) + ' mpg x ' + state.payload + ' t)). EPA\'s fleet-average heavy truck figure is 0.186 kg per short ton-mile.';
+    setPresets('hz-presets', state.hz); $('carry').checked = state.carry; $('carry').disabled = state.hz === '2039'; $('hz-hint').textContent = hzText(state, a);
+    // step 4
+    $('answer-sub').textContent = SCEN[state.scen].name + ', ' + M.SIZE[state.size].label + ', ' + HZ[state.hz] + '.';
+    tiles(state, a); $('readout').textContent = sentence(state, a); drawChart(state, a);
+    $('perton').innerHTML = perTonTable(state, a); $('cmp').innerHTML = cmpTable(state, a);
+    $('cmp-hint').textContent = 'Trucking columns are t CO2 (fossil) from one-way incremental ton-miles x ' + a.F.toFixed(4) + ' kg per ton-mile. The landfill column is t CO2e at GWP ' + state.gwp + '. Negative trucking values are savings under the rule shown, which for the nearest-open net is a placement artifact (see How this works). ' + (state.scen === 'S1' ? 'S1 after about FY2036 is the deck engine\'s mechanics, not a forecast.' : '');
+    // step 5
+    yearOptions(state); $('yr').value = String(state.yr);
+    $('yr-hint').textContent = 'FY' + state.yr + ': ' + (eventsIn(state.scen, state.yr) ? 'closes: ' + eventsIn(state.scen, state.yr) + '. ' : 'no closures. ') + 'Arbor Hills open ' + Math.round((AHOPEN[state.scen][state.yr] || 0) * 100) + '% of the year; Woodland Meadows ' + Math.round((WMOPEN[state.scen][state.yr] || 0) * 100) + '%.';
+    $('q2tab').innerHTML = q2Table(state, a, state.yr); $('q1tab').innerHTML = q1Table(state, a, state.yr); $('closetab').innerHTML = closeTable(state);
+    // step 6
+    $('lf-sub').textContent = M.SIZE[state.size].label + ', ' + fmt(a.lf.capTons) + ' tons, opening ' + state.open + ', ' + (state.capture * 100).toFixed(state.capture * 100 % 1 ? 2 : 0) + '% capture, ' + Math.round(state.ox * 100) + '% oxidation, collection ' + M.GCCS[state.gccs] + '. Yearly to 2060, then by decade.';
+    $('lftab').innerHTML = lfTable(state, a);
+    // step 7
+    $('decide').innerHTML = decideList(state, a); $('levers').innerHTML = leverTable(state, a);
+  }
+  $('size').addEventListener('change', function () { state.size = $('size').value; update(); });
+  $('open').addEventListener('change', function () { state.open = +$('open').value; update(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#waste input'), function (i) { i.addEventListener('change', function () { state.waste = i.value; update(); }); });
+  $('growth').addEventListener('change', function () { state.growth = +$('growth').value; update(); });
+  $('tcy').addEventListener('change', function () { state.tcy = $('tcy').value; update(); });
+  $('basis').addEventListener('change', function () { state.basis = $('basis').value; update(); });
+  $('capture').addEventListener('input', function () { state.capture = Math.round(+$('capture').value * 100) / 10000; update(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#ox-presets button'), function (b) { b.addEventListener('click', function () { state.ox = +b.getAttribute('data-v'); update(); }); });
+  $('gccs').addEventListener('change', function () { state.gccs = $('gccs').value; update(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#gwp-presets button'), function (b) { b.addEventListener('click', function () { state.gwp = +b.getAttribute('data-v'); update(); }); });
+  $('nmoc').addEventListener('change', function () { state.nmoc = +$('nmoc').value; update(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#scen-presets button'), function (b) { b.addEventListener('click', function () { state.scen = b.getAttribute('data-v'); state.yr = null; update(); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('#variant input'), function (i) { i.addEventListener('change', function () { state.variant = i.value; update(); }); });
+  $('payload').addEventListener('input', function () { state.payload = +$('payload').value; update(); });
+  $('mpg').addEventListener('input', function () { state.mpg = +$('mpg').value; update(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#hz-presets button'), function (b) { b.addEventListener('click', function () { state.hz = b.getAttribute('data-v'); update(); }); });
+  $('carry').addEventListener('change', function () { state.carry = $('carry').checked; update(); });
+  $('yr').addEventListener('change', function () { state.yr = +$('yr').value; update(); });
+  $('dl-cmp').addEventListener('click', function () { download('incremental-emissions-' + state.scen + '-' + state.hz + '.csv', cmpCSV(state, current)); });
+  $('dl-lf').addEventListener('click', function () { download('proposed-landfill-gas-' + state.size + '-' + state.open + '.csv', lfCSV(state, current)); });
+  $('dl-truck').addEventListener('click', function () { download('routing-rows-' + state.scen + '.csv', truckCSV(state, current)); });
+  function buildPrintout() { $('printout').innerHTML = printoutHTML(state, current); }
+  $('print').addEventListener('click', function () { buildPrintout(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintout);
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+  captureMarks();
+  update();
+
+  // ---------------- hidden self-test (console only): the default case against the analysis folder's CSV and comparison table
+  (function selfTest() {
+    var st = JSON.parse(JSON.stringify(DEFAULT)), a = compute(st), fails = [], y;
+    for (y = 2030; y <= 2039; y++) {
+      var r = lfRow(a, y), e = EXPECT.co2e_gwp100[y];
+      if (e > 0 && Math.abs(r.co2e / e - 1) > 0.01) fails.push('co2e ' + y + ': ' + r.co2e.toFixed(1) + ' vs ' + e);
+    }
+    var tot = {q2ahwm: 0, q2all: 0, q1add: 0, q1prop: 0};
+    a.ser.forEach(function (t) { if (t.year >= 2030) for (var k in tot) tot[k] += t[k] * a.F / 1000; });
+    var T = EXPECT.trucking_S1_2030_2039, pairs = [['q2ahwm', T.q2_ahwm], ['q2all', T.q2_all], ['q1add', T.q1_added], ['q1prop', T.q1_prop]];
+    pairs.forEach(function (p) { if (Math.abs(tot[p[0]] / p[1] - 1) > 0.005) fails.push('trucking ' + p[0] + ': ' + tot[p[0]].toFixed(0) + ' vs ' + p[1]); });
+    if (Math.abs(a.lfWin / EXPECT.default_w3039_gwp100 - 1) > 0.001) fails.push('2030-2039 landfill: ' + a.lfWin.toFixed(0) + ' vs ' + EXPECT.default_w3039_gwp100);
+    window.IE_SELFTEST = {pass: fails.length === 0, fails: fails, landfill2030to2039: Math.round(a.lfWin), trucking: tot, perTonWindow: a.perTonWin, perTonLife: a.perTonLife, breakevenMiles: a.breakeven, ahEventKgPerTon: a.ahMi * a.F};
+    if (window.console) console.log('Incremental Emissions self-test: ' + (fails.length ? 'FAIL ' + fails.join('; ') : 'pass') + ' | default landfill 2030-2039 ' + Math.round(a.lfWin) + ' t CO2e; Q2 AH+WM ' + Math.round(tot.q2ahwm) + '; Q2 all ' + Math.round(tot.q2all) + '; Q1 added ' + Math.round(tot.q1add) + '; Q1 proportional ' + Math.round(tot.q1prop) + '; per ton ' + (a.ahMi * a.F).toFixed(2) + ' kg vs ' + a.perTonWin.toFixed(1) + ' in-window and ' + a.perTonLife.toFixed(1) + ' lifetime; breakeven ' + Math.round(a.breakeven) + ' mi');
+  })();
+})();
+</script>
+</body>
+</html>
