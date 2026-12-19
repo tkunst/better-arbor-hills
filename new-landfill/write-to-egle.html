@@ -288,6 +288,19 @@ section.lt .grp-note{color:var(--pol-sub)}
     try{navigator.clipboard.writeText(text).then(function(){say(msg)},function(){sel(fallbackId)})}catch(e){sel(fallbackId)}
   }
   function sel(id){var el=$(id);if(el.select)el.select();else{var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}say("Selected. Press Ctrl+C or Cmd+C to copy.")}
+  // ---- PII-free counter (INTERNAL ONLY: never shown on the page) ----
+  // Same Worker as the Commissioners letter tool (repo letter-counter-worker), separate tally (?t=egle).
+  // Stores only integers; counts letters STARTED (Gmail/Outlook/email-app/copy clicks), one per browser.
+  // Set COUNTER_URL = "" to turn counting off; the tool works the same either way.
+  var COUNTER_URL="https://letter-counter.tkunst.workers.dev/?t=egle", counted=false;
+  function recordSend(){
+    if(!COUNTER_URL||counted)return;
+    counted=true;
+    try{if(localStorage.getItem("ah_egle_letter_counted"))return;localStorage.setItem("ah_egle_letter_counted","1")}catch(e){}
+    fetch(COUNTER_URL,{method:"POST"}).catch(function(){});
+  }
+  ["lt-gmail","lt-outlook","lt-mailto","lt-copy"].forEach(function(id){var el=$(id);if(el)el.addEventListener("click",recordSend)});
+  // ------------------------------------------------------------------
   box.addEventListener("change",function(){edited=false;refresh()});
   ["lt-name","lt-town","lt-own"].forEach(function(id){$(id).addEventListener("input",refresh)});
   $("lt-body").addEventListener("input",function(){edited=true;links()});
